@@ -7,11 +7,14 @@ import RegistroPage from './pages/RegistroPage';
 import PerfilPage from './pages/PerfilPage';
 import SinPermisoPage from './pages/SinPermisoPage';
 import NoEncontradoPage from './pages/NoEncontradoPage';
+import { AdminNewsPage } from './pages/AdminNewsPage.js';
+import { AdminCategoryPage } from './pages/AdminCategoryPage.js';
 
 /**
  * Rutas de la aplicación. Cada integrante agrega aquí las páginas de su módulo:
  *  - Persona B: /noticias/:id (pública) y /admin/noticias, /admin/categorias (administrador)
  *  - Persona C: /publicidad/... (publicitario) y /admin/publicaciones (administrador)
+ *  - Persona A: /auth/... (público/auth)
  */
 export const router = createBrowserRouter([
   {
@@ -36,7 +39,10 @@ export const router = createBrowserRouter([
       {
         path: 'admin',
         element: <RutaProtegida roles={['administrador']} />,
-        children: [],
+        children: [
+          { path: 'noticias', element: <AdminNewsPage /> },
+          { path: 'categorias', element: <AdminCategoryPage /> },
+        ],
       },
 
       // Solo publicitario (Persona C agrega aquí sus páginas)

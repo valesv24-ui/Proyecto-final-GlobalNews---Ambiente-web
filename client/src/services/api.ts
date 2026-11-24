@@ -12,10 +12,6 @@ export const tokenStorage = {
   borrar: (): void => localStorage.removeItem(CLAVE_TOKEN),
 };
 
-/**
- * Error que lanzan las funciones de servicio cuando la API responde con error.
- * Las pantallas pueden mostrar error.message y, en formularios, error.errorDeCampo('correo').
- */
 export class ErrorApi extends Error {
   readonly codigo: number;
   readonly detalles?: unknown;
@@ -41,11 +37,6 @@ function esRespuestaError(datos: unknown): datos is RespuestaError {
 
 /**
  * Función única para llamar a la API con fetch.
- * - Agrega el token automáticamente si el usuario inició sesión.
- * - Convierte el cuerpo a JSON (o deja pasar FormData para subir imágenes).
- * - Si la respuesta es un error, lanza ErrorApi con el mensaje del servidor.
- *
- * Ejemplo: const datos = await peticion<{ planes: Plan[] }>('/planes');
  */
 export async function peticion<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   const encabezados = new Headers(opciones.headers);
@@ -59,16 +50,22 @@ export async function peticion<T>(ruta: string, opciones: RequestInit = {}): Pro
   try {
     respuesta = await fetch(`${API_URL}${ruta}`, { ...opciones, headers: encabezados });
   } catch {
-    // fetch solo falla así cuando no hay conexión con el servidor
     throw new ErrorApi(0, 'No se pudo conectar con el servidor. Verifique que la API esté encendida.');
   }
 
-  const datos: unknown = await respuesta.json().catch(() => null);
+  const datos: any = await respuesta.json().catch(() => null);
+  
   if (!respuesta.ok) {
     if (esRespuestaError(datos)) {
       throw new ErrorApi(datos.error.codigo, datos.error.mensaje, datos.error.detalles);
     }
     throw new ErrorApi(respuesta.status, 'Ocurrió un error inesperado');
   }
+
+  // Si el backend devuelve { ok: true, data: ... }, devolvemos solo 'data'
+  if (datos && typeof datos === 'object' && datos.ok === true && 'data' in datos) {
+    return datos.data;
+  }
+
   return datos as T;
 }
