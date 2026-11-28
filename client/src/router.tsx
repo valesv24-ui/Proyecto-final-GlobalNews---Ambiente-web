@@ -15,6 +15,7 @@ import { AdminCategoryPage } from './pages/AdminCategoryPage.js';
  *  - Persona A: /auth/... (público/auth)
  *  - Persona B: /noticias/:id (pública) y /admin/noticias, /admin/categorias (administrador)
  *  - Persona C: /publicidad/... (publicitario) y /admin/publicaciones (administrador)
+ *  - Persona A: /auth/... (público/auth)
  */
 export const router = createBrowserRouter([
   {
