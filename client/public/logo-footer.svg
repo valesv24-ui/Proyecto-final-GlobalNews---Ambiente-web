@@ -1,0 +1,9 @@
+<svg width="240" height="52" viewBox="0 0 240 52" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GlobalNews">
+  <rect x="2" y="6" width="38" height="38" rx="10" fill="#38BDF8" fill-opacity="0.18" stroke="#38BDF8" stroke-width="1.5"/>
+  <circle cx="21" cy="25" r="10" stroke="#E2E8F0" stroke-width="1.75"/>
+  <ellipse cx="21" cy="25" rx="4.8" ry="10" stroke="#E2E8F0" stroke-width="1.5"/>
+  <line x1="11" y1="25" x2="31" y2="25" stroke="#E2E8F0" stroke-width="1.5"/>
+  <circle cx="30" cy="16" r="4.2" fill="#F59E0B"/>
+  <text x="50" y="27" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.02em" fill="#F8FAFC">Global<tspan fill="#F59E0B">News</tspan></text>
+  <text x="50" y="42" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" letter-spacing="0.02em" fill="#94A3B8">Información clara y verificada</text>
+</svg>

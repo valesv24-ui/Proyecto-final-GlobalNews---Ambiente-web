@@ -1,18 +1,36 @@
-import { Outlet } from 'react-router';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import type { ReactNode } from 'react';
+import { Navbar, type NavLinkItem } from '../components/Navbar';
+import { Footer } from '../components/Footer';
 
-/**
- * Estructura común de todas las páginas: Navbar arriba, Footer abajo
- * y en el medio (<Outlet />) se dibuja la página de la ruta actual.
- */
-export default function LayoutPrincipal() {
+interface LayoutPrincipalProps {
+  children: ReactNode;
+  navLinks?: NavLinkItem[];
+}
+
+export function LayoutPrincipal({ children, navLinks }: LayoutPrincipalProps) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-        <Outlet />
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        backgroundColor: 'var(--color-fondo)',
+      }}
+    >
+      <Navbar links={navLinks} />
+
+      <main
+        style={{
+          flex: 1,
+          width: '100%',
+          maxWidth: '1200px',
+          margin: '0 auto',
+          padding: '1.5rem 1rem',
+        }}
+      >
+        {children}
       </main>
+
       <Footer />
     </div>
   );
