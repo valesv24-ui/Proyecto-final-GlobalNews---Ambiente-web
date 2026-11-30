@@ -9,6 +9,11 @@ import SinPermisoPage from './pages/SinPermisoPage';
 import NoEncontradoPage from './pages/NoEncontradoPage';
 import { AdminNewsPage } from './pages/AdminNewsPage.js';
 import { AdminCategoryPage } from './pages/AdminCategoryPage.js';
+import PaquetesPage from './pages/PaquetesPage';
+import ContenidoPage from './pages/ContenidoPage';
+import PagoPage from './pages/PagoPage';
+import MisPublicacionesPage from './pages/MisPublicacionesPage';
+import AdminPublicacionesPage from './pages/AdminPublicacionesPage';
 
 /**
  * Rutas de la aplicación. Cada integrante agrega aquí las páginas de su módulo:
@@ -43,6 +48,28 @@ export const router = createBrowserRouter([
         children: [
           { path: 'noticias', element: <AdminNewsPage /> },
           { path: 'categorias', element: <AdminCategoryPage /> },
+        ],
+      },
+
+      // Solo administrador: bandeja de revisión de publicidad (Persona C).
+      // Va aparte del grupo anterior porque ese también deja entrar al publicitario.
+      {
+        path: 'admin',
+        element: <RutaProtegida roles={['administrador']} />,
+        children: [
+          { path: 'publicaciones', element: <AdminPublicacionesPage /> },
+        ],
+      },
+
+      // Flujo del publicitario (Persona C)
+      {
+        path: 'publicidad',
+        element: <RutaProtegida roles={['publicitario']} />,
+        children: [
+          { path: 'paquetes', element: <PaquetesPage /> },
+          { path: 'contenido', element: <ContenidoPage /> },
+          { path: 'pago', element: <PagoPage /> },
+          { path: 'publicaciones', element: <MisPublicacionesPage /> },
         ],
       },
 

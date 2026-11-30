@@ -1,0 +1,68 @@
+import type { Publicacion } from '../types/publicacion';
+
+/**
+ * Publicaciones de ejemplo del publicitario, una por cada estado posible.
+ * Se elimina cuando exista el endpoint de "mis publicaciones".
+ */
+export const publicacionesMock: Publicacion[] = [
+  {
+    id: 4,
+    paquete_id: 1,
+    paquete_nombre: 'Semanal',
+    tipo: 'anuncio_producto',
+    titulo: 'Café de altura de la zona norte',
+    contenido: 'Café 100 % arábica, tostado artesanal. Bolsa de 500 g con envío a todo el país.',
+    imagen_url: null,
+    enlace_url: 'https://example.com/cafe',
+    estado: 'pendiente_revision',
+    motivo_rechazo: null,
+    fecha_inicio: null,
+    fecha_fin: null,
+    creado_en: '2026-11-29T15:20:00-06:00',
+  },
+  {
+    id: 3,
+    paquete_id: 2,
+    paquete_nombre: 'Mensual',
+    tipo: 'ficha_negocio',
+    titulo: 'Soda Doña Marta',
+    contenido: 'Comida casera en el centro de San Carlos. Abierto de lunes a sábado de 7 a. m. a 6 p. m.',
+    imagen_url: null,
+    enlace_url: null,
+    estado: 'aprobada',
+    motivo_rechazo: null,
+    fecha_inicio: '2026-11-20',
+    fecha_fin: '2026-12-19',
+    creado_en: '2026-11-18T10:05:00-06:00',
+  },
+  {
+    id: 2,
+    paquete_id: 3,
+    paquete_nombre: 'Publirreportaje',
+    tipo: 'publirreportaje',
+    titulo: 'Cómo una cooperativa llevó su queso a todo el país',
+    contenido: 'Texto completo del artículo patrocinado sobre la cooperativa y su historia.',
+    imagen_url: null,
+    enlace_url: 'https://example.com/queso',
+    estado: 'rechazada',
+    motivo_rechazo: 'El texto contiene afirmaciones de salud que no se pueden comprobar. Corrígelo y vuelve a enviarlo.',
+    fecha_inicio: null,
+    fecha_fin: null,
+    creado_en: '2026-11-12T09:40:00-06:00',
+  },
+  {
+    id: 1,
+    paquete_id: 1,
+    paquete_nombre: 'Semanal',
+    tipo: 'anuncio_producto',
+    titulo: 'Bicicletas de montaña con 10 % de descuento',
+    contenido: 'Aprovecha la oferta de temporada en bicicletas de montaña, con garantía de un año.',
+    imagen_url: null,
+    enlace_url: null,
+    estado: 'pendiente_pago',
+    motivo_rechazo: null,
+    fecha_inicio: null,
+    fecha_fin: null,
+    creado_en: '2026-11-10T16:30:00-06:00',
+  },
+];

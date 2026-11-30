@@ -121,6 +121,9 @@ Abra **http://localhost:5173**. Si la página de inicio muestra "API de GlobalNe
 | `DB_NAME` | Nombre de la base de datos | `globalnews` |
 | `JWT_SECRET` | Clave para firmar los tokens. **Obligatoria**: sin ella el servidor no arranca | _(texto aleatorio largo)_ |
 | `JWT_EXPIRES_IN` | Duración de la sesión | `8h` |
+| `OPENWEATHER_API_KEY` | Llave de OpenWeatherMap para el widget del clima. Opcional: sin ella el servidor arranca y el widget muestra que no está configurado. Nunca se sube al repositorio ni llega al navegador | _(su llave)_ |
+| `WIDGET_UBICACION` | Nombre de la ubicación que muestra el widget del clima | `Ciudad Quesada, San Carlos` |
+| `WIDGET_LAT` / `WIDGET_LON` | Coordenadas del clima | `10.3236` / `-84.4283` |
 
 Para generar un `JWT_SECRET`:
 
@@ -199,6 +202,17 @@ El script completo, con comentarios, está en [`server/database/schema.sql`](ser
 URL base: `http://localhost:3001/api`
 
 Las rutas protegidas requieren el encabezado `Authorization: Bearer <token>`. El token se obtiene en `/auth/login` o `/auth/registro`.
+
+#### Widgets de API externa
+
+El servidor consulta las APIs externas por el frontend (proxy), así la llave nunca se expone en el navegador. Los resultados se guardan en memoria (clima 10 min, tipo de cambio 1 h). Si el proveedor falla y hay un dato anterior, se sirve ese.
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| GET | `/widgets/clima` | Público | Clima actual (OpenWeatherMap): temperatura, sensación, humedad, descripción, ícono y ubicación |
+| GET | `/widgets/tipo-cambio` | Público | Colones por dólar y por euro (ExchangeRate-API, acceso abierto, referencial) |
+
+Respuesta exitosa: `{ "ok": true, "data": { ... } }`. Errores: `503` si falta `OPENWEATHER_API_KEY` y `502` si el proveedor externo no responde o devuelve algo inesperado.
 
 ### Autenticación y planes
 

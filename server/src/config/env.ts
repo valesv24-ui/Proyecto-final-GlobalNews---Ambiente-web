@@ -29,6 +29,19 @@ interface Env {
     secreto: string;
     expiraEn: string;
   };
+  // Widgets de API externa. La llave es opcional: sin ella el servidor arranca y solo el widget del clima avisa que no está configurado
+  widgets: {
+    openWeatherApiKey: string;
+    ubicacion: string;
+    latitud: number;
+    longitud: number;
+  };
+}
+
+/** Lee un número opcional; si falta o no es válido, usa el valor por defecto. */
+function numeroOpcional(nombre: string, porDefecto: number): number {
+  const valor = Number(process.env[nombre]);
+  return process.env[nombre] && Number.isFinite(valor) ? valor : porDefecto;
 }
 
 // Objeto único de configuración: el resto del código lee de aquí y no de process.env
@@ -46,5 +59,11 @@ export const env: Env = {
   jwt: {
     secreto: requerida('JWT_SECRET'),
     expiraEn: process.env.JWT_EXPIRES_IN ?? '8h',
+  },
+  widgets: {
+    openWeatherApiKey: process.env.OPENWEATHER_API_KEY ?? '',
+    ubicacion: process.env.WIDGET_UBICACION ?? 'Ciudad Quesada, San Carlos',
+    latitud: numeroOpcional('WIDGET_LAT', 10.3236),
+    longitud: numeroOpcional('WIDGET_LON', -84.4283),
   },
 };
