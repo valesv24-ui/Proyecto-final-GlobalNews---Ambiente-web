@@ -1,27 +1,60 @@
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { Logo } from './Logo';
+import { useAuth } from '../hooks/useAuth';
+import type { Usuario } from '../types/usuario';
 
 export interface NavLinkItem {
   label: string;
-  href: string;
+  to: string;
   badge?: string;
 }
 
 interface NavbarProps {
+  /** Enlaces personalizados. Si se omiten, se generan según el rol del usuario. */
   links?: NavLinkItem[];
 }
 
-const ENLACES_PROVISIONALES: NavLinkItem[] = [
-  { label: 'Inicio', href: '#inicio' },
-  { label: 'Categorías', href: '#categorias' },
-  { label: 'Publicidad', href: '#publicidad', badge: 'Pauta' },
-  { label: 'Panel Admin', href: '#admin' },
-];
+/**
+ * Enlaces del menú según el rol (los mismos del commit 74ee763, adaptados):
+ *  - Invitado: solo Inicio.
+ *  - Cliente: Inicio y Perfil (ve las noticias ya creadas desde el Inicio).
+ *  - Administrador y publicitario: mismas opciones; "Publicaciones" apunta
+ *    a la bandeja de revisión (/admin/publicaciones) para el administrador
+ *    y a sus publicaciones (/publicidad/publicaciones) para el publicitario.
+ */
+function enlacesPorRol(usuario: Usuario | null): NavLinkItem[] {
+  const enlaces: NavLinkItem[] = [{ label: 'Inicio', to: '/' }];
 
-export function Navbar({ links = ENLACES_PROVISIONALES }: NavbarProps) {
+  if (usuario) {
+    if (usuario.rol === 'administrador' || usuario.rol === 'publicitario') {
+      enlaces.push({ label: 'Noticias', to: '/admin/noticias' });
+      enlaces.push({ label: 'Categorías', to: '/admin/categorias' });
+      enlaces.push({
+        label: 'Publicaciones',
+        to: usuario.rol === 'administrador' ? '/admin/publicaciones' : '/publicidad/publicaciones',
+      });
+    }
+    enlaces.push({ label: 'Perfil', to: '/perfil' });
+  }
+
+  return enlaces;
+}
+
+export function Navbar({ links }: NavbarProps) {
+  const { usuario, cerrarSesion } = useAuth();
+  const navegar = useNavigate();
   const [menuAbierto, setMenuAbierto] = useState(false);
 
+  const enlaces = links ?? enlacesPorRol(usuario);
+
   const cerrarMenu = () => setMenuAbierto(false);
+
+  function salir() {
+    cerrarMenu();
+    cerrarSesion();
+    navegar('/');
+  }
 
   return (
     <header
@@ -46,9 +79,9 @@ export function Navbar({ links = ENLACES_PROVISIONALES }: NavbarProps) {
           gap: '1rem',
         }}
       >
-        <a href="#inicio" onClick={cerrarMenu}>
+        <Link to="/" onClick={cerrarMenu}>
           <Logo variant="navbar" />
-        </a>
+        </Link>
 
         {/* Navegación escritorio */}
         <nav
@@ -60,10 +93,10 @@ export function Navbar({ links = ENLACES_PROVISIONALES }: NavbarProps) {
             gap: '1.25rem',
           }}
         >
-          {links.map((item) => (
-            <a
-              key={item.href + item.label}
-              href={item.href}
+          {enlaces.map((item) => (
+            <Link
+              key={item.to + item.label}
+              to={item.to}
               style={{
                 fontSize: '0.925rem',
                 fontWeight: 500,
@@ -77,11 +110,11 @@ export function Navbar({ links = ENLACES_PROVISIONALES }: NavbarProps) {
               {item.badge && (
                 <span className="badge-estado badge-info">{item.badge}</span>
               )}
-            </a>
+            </Link>
           ))}
         </nav>
 
-        {/* Acciones provisionales (escritorio) */}
+        {/* Acciones del usuario (escritorio) */}
         <div
           className="gn-nav-actions"
           style={{
@@ -90,33 +123,54 @@ export function Navbar({ links = ENLACES_PROVISIONALES }: NavbarProps) {
             gap: '0.65rem',
           }}
         >
-          <a
-            href="#login-provisional"
-            style={{
-              padding: '0.45rem 0.9rem',
-              borderRadius: 'var(--radio-sm)',
-              border: '1px solid var(--color-borde)',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: 'var(--color-primario)',
-              backgroundColor: 'var(--color-superficie)',
-            }}
-          >
-            Iniciar sesión
-          </a>
-          <a
-            href="#registro-provisional"
-            style={{
-              padding: '0.45rem 0.95rem',
-              borderRadius: 'var(--radio-sm)',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: '#ffffff',
-              backgroundColor: 'var(--color-primario)',
-            }}
-          >
-            Registrarse
-          </a>
+          {usuario ? (
+            <button
+              type="button"
+              onClick={salir}
+              style={{
+                padding: '0.45rem 0.9rem',
+                borderRadius: 'var(--radio-sm)',
+                border: '1px solid var(--color-borde)',
+                fontSize: '0.875rem',
+                fontWeight: 600,
+                color: 'var(--color-primario)',
+                backgroundColor: 'var(--color-superficie)',
+                cursor: 'pointer',
+              }}
+            >
+              Cerrar sesión
+            </button>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                style={{
+                  padding: '0.45rem 0.9rem',
+                  borderRadius: 'var(--radio-sm)',
+                  border: '1px solid var(--color-borde)',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  color: 'var(--color-primario)',
+                  backgroundColor: 'var(--color-superficie)',
+                }}
+              >
+                Iniciar sesión
+              </Link>
+              <Link
+                to="/registro"
+                style={{
+                  padding: '0.45rem 0.95rem',
+                  borderRadius: 'var(--radio-sm)',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  color: '#ffffff',
+                  backgroundColor: 'var(--color-primario)',
+                }}
+              >
+                Registrarse
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Botón hamburguesa (móvil) */}
@@ -159,10 +213,10 @@ export function Navbar({ links = ENLACES_PROVISIONALES }: NavbarProps) {
             gap: '0.75rem',
           }}
         >
-          {links.map((item) => (
-            <a
-              key={item.href + item.label}
-              href={item.href}
+          {enlaces.map((item) => (
+            <Link
+              key={item.to + item.label}
+              to={item.to}
               onClick={cerrarMenu}
               style={{
                 padding: '0.5rem 0.25rem',
@@ -179,10 +233,11 @@ export function Navbar({ links = ENLACES_PROVISIONALES }: NavbarProps) {
               {item.badge && (
                 <span className="badge-estado badge-info">{item.badge}</span>
               )}
-            </a>
+            </Link>
           ))}
 
           <div
+            className="gn-nav-actions"
             style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
@@ -190,45 +245,73 @@ export function Navbar({ links = ENLACES_PROVISIONALES }: NavbarProps) {
               marginTop: '0.25rem',
             }}
           >
-            <a
-              href="#login-provisional"
-              onClick={cerrarMenu}
-              style={{
-                textAlign: 'center',
-                padding: '0.55rem 0.75rem',
-                borderRadius: 'var(--radio-sm)',
-                border: '1px solid var(--color-borde)',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: 'var(--color-primario)',
-              }}
-            >
-              Iniciar sesión
-            </a>
-            <a
-              href="#registro-provisional"
-              onClick={cerrarMenu}
-              style={{
-                textAlign: 'center',
-                padding: '0.55rem 0.75rem',
-                borderRadius: 'var(--radio-sm)',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: '#ffffff',
-                backgroundColor: 'var(--color-primario)',
-              }}
-            >
-              Registrarse
-            </a>
+            {usuario ? (
+              <button
+                type="button"
+                onClick={salir}
+                style={{
+                  gridColumn: '1 / -1',
+                  textAlign: 'center',
+                  padding: '0.55rem 0.75rem',
+                  borderRadius: 'var(--radio-sm)',
+                  border: '1px solid var(--color-borde)',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  color: 'var(--color-primario)',
+                  backgroundColor: 'var(--color-superficie)',
+                  cursor: 'pointer',
+                }}
+              >
+                Cerrar sesión
+              </button>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  onClick={cerrarMenu}
+                  style={{
+                    textAlign: 'center',
+                    padding: '0.55rem 0.75rem',
+                    borderRadius: 'var(--radio-sm)',
+                    border: '1px solid var(--color-borde)',
+                    fontSize: '0.875rem',
+                    fontWeight: 600,
+                    color: 'var(--color-primario)',
+                  }}
+                >
+                  Iniciar sesión
+                </Link>
+                <Link
+                  to="/registro"
+                  onClick={cerrarMenu}
+                  style={{
+                    textAlign: 'center',
+                    padding: '0.55rem 0.75rem',
+                    borderRadius: 'var(--radio-sm)',
+                    fontSize: '0.875rem',
+                    fontWeight: 600,
+                    color: '#ffffff',
+                    backgroundColor: 'var(--color-primario)',
+                  }}
+                >
+                  Registrarse
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
 
       <style>{`
         @media (max-width: 768px) {
-          .gn-nav-desktop,
+          .gn-nav-desktop {
+            display: none !important;
+          }
           .gn-nav-actions {
             display: none !important;
+          }
+          #menu-movil-globalnews .gn-nav-actions {
+            display: grid !important;
           }
           .gn-nav-toggle {
             display: inline-flex !important;

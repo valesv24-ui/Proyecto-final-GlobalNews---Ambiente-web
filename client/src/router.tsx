@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router';
-import LayoutPrincipal from './layouts/LayoutPrincipal';
+import { LayoutPrincipal } from './layouts/LayoutPrincipal';
 import RutaProtegida from './components/RutaProtegida';
 import InicioPage from './pages/InicioPage';
 import LoginPage from './pages/LoginPage';

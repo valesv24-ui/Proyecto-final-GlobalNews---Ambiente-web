@@ -1,13 +1,12 @@
-import type { ReactNode } from 'react';
+import { Outlet } from 'react-router';
 import { Navbar, type NavLinkItem } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 
 interface LayoutPrincipalProps {
-  children: ReactNode;
   navLinks?: NavLinkItem[];
 }
 
-export function LayoutPrincipal({ children, navLinks }: LayoutPrincipalProps) {
+export function LayoutPrincipal({ navLinks }: LayoutPrincipalProps) {
   return (
     <div
       style={{
@@ -28,7 +27,7 @@ export function LayoutPrincipal({ children, navLinks }: LayoutPrincipalProps) {
           padding: '1.5rem 1rem',
         }}
       >
-        {children}
+        <Outlet />
       </main>
 
       <Footer />

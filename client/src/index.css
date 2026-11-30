@@ -1,8 +1,28 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de color registrados en Tailwind v4 para que genere las clases
+ * utilitarias (bg-primario, text-primario-claro, bg-error/10, bg-advertencia/15,
+ * border-error/30, focus:ring-primario-claro, etc.) que usan las vistas.
+ */
+@theme {
+  --color-primario: #0f2942;
+  --color-primario-claro: #3b82f6;
+  --color-secundario: #0284c7;
+  --color-fondo: #f8fafc;
+  --color-texto: #0f172a;
+  --color-exito: #15803d;
+  --color-error: #b91c1c;
+  --color-advertencia: #d97706;
+  --color-info: #0369a1;
+}
+
 :root {
   /* Paleta principal */
   --color-primario: #0f2942;
   --color-primario-hover: #163a5f;
-  --color-primario-claro: #e0f2fe;
+  /* Enlaces y aros de foco (igual que en 74ee763); el fondo claro usa --color-info-bg */
+  --color-primario-claro: #3b82f6;
 
   --color-secundario: #0284c7;
   --color-secundario-hover: #0369a1;

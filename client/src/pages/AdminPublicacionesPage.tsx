@@ -78,9 +78,16 @@ export default function AdminPublicacionesPage() {
 
   return (
     <section>
-      <header className="mb-6">
-        <h1 className="text-3xl font-extrabold text-primario">Revisión de publicidad</h1>
-        <p className="mt-1 text-slate-500">Solo se muestran en el sitio las publicaciones que apruebes.</p>
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <h1 className="text-3xl font-extrabold text-primario">Revisión de publicidad</h1>
+          <p className="mt-1 text-slate-500">Solo se muestran en el sitio las publicaciones que apruebes.</p>
+        </div>
+        {!cargando && !error && (
+          <p className="text-sm text-slate-500">
+            {cuenta('pendiente_revision')} pendiente{cuenta('pendiente_revision') === 1 ? '' : 's'} por revisar
+          </p>
+        )}
       </header>
 
       {/* Mensaje de confirmación; lo anuncian los lectores de pantalla */}
@@ -107,26 +114,31 @@ export default function AdminPublicacionesPage() {
 
       {!cargando && !error && (
         <>
-          <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
-            {FILTROS.map(({ valor, texto }) => (
-              <button
-                key={valor}
-                type="button"
-                onClick={() => setFiltro(valor)}
-                aria-pressed={filtro === valor}
-                className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
-                  filtro === valor ? 'border-primario bg-primario text-white' : 'border-gray-300 bg-white hover:bg-slate-50'
-                }`}
-              >
-                {texto} ({cuenta(valor)})
-              </button>
-            ))}
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
+              {FILTROS.map(({ valor, texto }) => (
+                <button
+                  key={valor}
+                  type="button"
+                  onClick={() => setFiltro(valor)}
+                  aria-pressed={filtro === valor}
+                  className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+                    filtro === valor ? 'border-primario bg-primario text-white' : 'border-gray-300 bg-white hover:bg-slate-50'
+                  }`}
+                >
+                  {texto} ({cuenta(valor)})
+                </button>
+              ))}
+            </div>
+            <p className="text-sm text-slate-500">
+              Mostrando {visibles.length} de {publicaciones.length}
+            </p>
           </div>
 
           {visibles.length === 0 ? (
             <p className="py-6 text-center text-slate-500">{VACIO[filtro]}</p>
           ) : (
-            <div className="space-y-4">
+            <div className="grid items-start gap-4 xl:grid-cols-2">
               {visibles.map((publicacion) => (
                 <RevisionPublicacionCard
                   key={publicacion.id}
