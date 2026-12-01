@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { noticiasService } from '../services/noticiasService.js';
+import type { Noticia } from '../services/noticiasService.js';
 import { categoriasService } from '../services/categoriasService.js';
 import { NewsCard } from './NewsCard.js';
 
 interface NewsListProps {
   canEdit?: boolean;
   canDelete?: boolean;
-  onEdit?: (noticia: any) => void;
-  onDelete?: (noticia: any) => void;
-  onView?: (noticia: any) => void;
+  // NewsCard siempre pasa la noticia completa (no solo el id)
+  onEdit?: (noticia: Noticia) => void;
+  onDelete?: (noticia: Noticia) => void;
+  onView?: (noticia: Noticia) => void;
   onRefresh?: () => void;
 }
 

@@ -72,10 +72,10 @@ function InicioConSesion({ esAdministrador, nombre }: { esAdministrador: boolean
     setIsViewModalOpen(true);
   };
 
-  const handleEliminar = async (id: number) => {
+  const handleEliminar = async (noticia: Noticia) => {
     if (confirm('¿Eliminar esta noticia?')) {
       try {
-        await noticiasService.eliminar(id);
+        await noticiasService.eliminar(noticia.id);
         window.location.reload();
       } catch (err) {
         alert('Error al eliminar');
