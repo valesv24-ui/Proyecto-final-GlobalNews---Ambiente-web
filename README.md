@@ -9,8 +9,8 @@ Los **clientes** consultan, buscan y filtran noticias; los **clientes publicitar
 | Integrante | Responsabilidad |
 |---|---|
 | Valery Salas Vargas | Arquitectura, base de datos, autenticación y roles, manejo de errores, README |
-| _(Persona B)_ | Módulo de noticias y categorías |
-| _(Persona C)_ | Publicidad, widgets de API externa e identidad visual |
+| Maria Raquel Araya Granados | Módulo de noticias y categorías |
+| Maykel Andres Meoño Gonzalez | Publicidad, widgets de API externa e identidad visual |
 
 ## Tecnologías
 
