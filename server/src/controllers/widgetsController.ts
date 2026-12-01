@@ -12,3 +12,11 @@ export async function tipoCambio(_req: Request, res: Response): Promise<void> {
   const data = await widgetsService.obtenerTipoCambio();
   res.json({ ok: true, data });
 }
+
+// GET /api/widgets/buscar-ubicacion?q=... - geocodificación (solo administrador,
+// lo usa el formulario de noticias). La query ya viene validada por el middleware.
+export async function buscarUbicacion(req: Request, res: Response): Promise<void> {
+  const { q } = req.query as unknown as { q: string };
+  const data = await widgetsService.buscarUbicacion(q);
+  res.json({ ok: true, data });
+}

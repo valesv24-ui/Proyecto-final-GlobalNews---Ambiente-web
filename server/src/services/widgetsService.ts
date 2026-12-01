@@ -168,3 +168,56 @@ export async function obtenerTipoCambio(): Promise<TipoCambio> {
     };
   });
 }
+
+// ---------------------------------------------------------------------
+// Geocodificación (Nominatim / OpenStreetMap - sin llave)
+// Convierte un texto tipo "Volcán Poás" en coordenadas para el formulario.
+// La política de uso de Nominatim pide un User-Agent identificable y
+// máximo 1 petición por segundo: el botón del formulario es un humano,
+// así que no se alcanza el límite. No se cachea para dar siempre el dato más nuevo.
+// ---------------------------------------------------------------------
+const esquemaGeocodificacion = z.array(
+  z.object({ lat: z.string(), lon: z.string(), display_name: z.string() })
+);
+
+export interface UbicacionGeocodificada {
+  latitud: number;
+  longitud: number;
+  nombre: string;
+}
+
+export async function buscarUbicacion(texto: string): Promise<UbicacionGeocodificada> {
+  const parametros = new URLSearchParams({ q: texto, format: 'jsonv2', limit: '1' });
+
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(`https://nominatim.openstreetmap.org/search?${parametros}`, {
+      signal: AbortSignal.timeout(TIEMPO_LIMITE_MS),
+      headers: { 'User-Agent': 'GlobalNews/1.0 (proyecto academico de periodismo web)' },
+    });
+  } catch {
+    throw new AppError(502, 'No se pudo contactar el servicio de geocodificación');
+  }
+
+  if (!respuesta.ok) {
+    console.error(`[widgets] geocodificacion respondió con código ${respuesta.status}`);
+    throw new AppError(502, 'El servicio de geocodificación no está disponible por ahora');
+  }
+
+  let datos: unknown;
+  try {
+    datos = await respuesta.json();
+  } catch {
+    throw new AppError(502, 'El servicio de geocodificación devolvió una respuesta inválida');
+  }
+
+  const resultado = esquemaGeocodificacion.safeParse(datos);
+  const encontrado = resultado.success ? resultado.data[0] : undefined;
+  if (!encontrado) throw new AppError(404, 'No se encontró esa ubicación. Intente con otro nombre.');
+
+  return {
+    latitud: Number(encontrado.lat),
+    longitud: Number(encontrado.lon),
+    nombre: encontrado.display_name,
+  };
+}
