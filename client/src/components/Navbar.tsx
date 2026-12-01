@@ -16,20 +16,23 @@ interface NavbarProps {
 }
 
 /**
- * Enlaces del menú según el rol (los mismos del commit 74ee763, adaptados):
+ * Enlaces del menú según el rol:
  *  - Invitado: solo Inicio.
- *  - Cliente: Inicio y Perfil (ve las noticias ya creadas desde el Inicio).
- *  - Administrador y publicitario: mismas opciones; "Publicaciones" apunta
- *    a la bandeja de revisión (/admin/publicaciones) para el administrador
- *    y a sus publicaciones (/publicidad/publicaciones) para el publicitario.
+ *  - Cliente: Inicio y Perfil (ve las noticias creadas desde el Inicio).
+ *  - Administrador: Inicio, Categorías, Publicaciones y Perfil.
+ *  - Publicitario: Inicio, Publicaciones y Perfil.
+ * "Publicaciones" abre la publicidad: para el administrador es la bandeja de
+ * revisión (/admin/publicaciones) y para el publicitario sus publicaciones
+ * (/publicidad/publicaciones). La gestión de noticias está en el Inicio.
  */
 function enlacesPorRol(usuario: Usuario | null): NavLinkItem[] {
   const enlaces: NavLinkItem[] = [{ label: 'Inicio', to: '/' }];
 
   if (usuario) {
-    if (usuario.rol === 'administrador' || usuario.rol === 'publicitario') {
-      enlaces.push({ label: 'Noticias', to: '/admin/noticias' });
+    if (usuario.rol === 'administrador') {
       enlaces.push({ label: 'Categorías', to: '/admin/categorias' });
+    }
+    if (usuario.rol === 'administrador' || usuario.rol === 'publicitario') {
       enlaces.push({
         label: 'Publicaciones',
         to: usuario.rol === 'administrador' ? '/admin/publicaciones' : '/publicidad/publicaciones',

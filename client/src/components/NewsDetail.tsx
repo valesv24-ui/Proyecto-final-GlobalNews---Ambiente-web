@@ -67,7 +67,7 @@ export const NewsDetail = () => {
               <div className="absolute inset-0 flex items-center justify-center text-slate-500 p-4 text-center">
                 <p>
                   [Mapa interactivo: {noticia.ubicacion_nombre || 'Ubicación desconocida'}]<br/>
-                  Coordenadas: {noticia.latitud.toFixed(4)}, {noticia.longitud.toFixed(4)}
+                  Coordenadas: {Number(noticia.latitud).toFixed(4)}, {Number(noticia.longitud).toFixed(4)}
                 </p>
               </div>
             </div>

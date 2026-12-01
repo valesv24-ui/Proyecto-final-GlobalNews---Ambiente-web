@@ -9,6 +9,7 @@ import SinPermisoPage from './pages/SinPermisoPage';
 import NoEncontradoPage from './pages/NoEncontradoPage';
 import { AdminNewsPage } from './pages/AdminNewsPage.js';
 import { AdminCategoryPage } from './pages/AdminCategoryPage.js';
+import { NewsDetail } from './components/NewsDetail.js';
 import PaquetesPage from './pages/PaquetesPage';
 import ContenidoPage from './pages/ContenidoPage';
 import PagoPage from './pages/PagoPage';
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
     children: [
       // Rutas públicas
       { index: true, element: <InicioPage /> },
+      { path: 'noticias/:id', element: <NewsDetail /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'registro', element: <RegistroPage /> },
       { path: 'sin-permiso', element: <SinPermisoPage /> },
