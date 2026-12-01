@@ -75,7 +75,7 @@ export const AdminCategoryPage = () => {
               <div>
                 <label className="block text-sm font-medium mb-1 text-slate-700">Nombre</label>
                 <input 
-                  className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primary outline-none transition-all" 
+                  className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primario-claro outline-none transition-all" 
                   type="text" 
                   required 
                   value={nombre} 
@@ -85,7 +85,7 @@ export const AdminCategoryPage = () => {
               <div>
                 <label className="block text-sm font-medium mb-1 text-slatethought-700">Descripción</label>
                 <textarea 
-                  className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primary outline-none h-24 resize-none transition-all" 
+                  className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primario-claro outline-none h-24 resize-none transition-all" 
                   value={descripcion} 
                   onChange={e => setDescripcion(e.target.value)} 
                 />

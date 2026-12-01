@@ -36,7 +36,7 @@ export const NewsCard = ({ noticia, canEdit, canDelete, onEdit, onDelete, onView
                   e.preventDefault();
                   onView(noticia);
                 }}
-                className="p-2 bg-white/90 rounded-full text-slate-700 hover:bg-primary hover:text-white transition-colors shadow-sm"
+                className="p-2 bg-white/90 rounded-full text-slate-700 hover:bg-primario hover:text-white transition-colors shadow-sm"
                 title="Ver"
               >
                 <Eye className="h-4 w-4" />
@@ -48,7 +48,7 @@ export const NewsCard = ({ noticia, canEdit, canDelete, onEdit, onDelete, onView
                   e.preventDefault();
                   onEdit?.(noticia);
                 }}
-                className="p-2 bg-white/90 rounded-full text-slate-700 hover:bg-primary hover:text-white transition-colors shadow-sm"
+                className="p-2 bg-white/90 rounded-full text-slate-700 hover:bg-primario hover:text-white transition-colors shadow-sm"
                 title="Editar"
               >
                 <Edit className="h-4 w-4" />
@@ -70,10 +70,10 @@ export const NewsCard = ({ noticia, canEdit, canDelete, onEdit, onDelete, onView
         )}
       </Link>
       <div className="p-5 flex-grow">
-        <span className="inline-block px-2 py-0.5 rounded bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wide mb-2">
+        <span className="inline-block px-2 py-0.5 rounded bg-primario/10 text-primario text-xs font-semibold uppercase tracking-wide mb-2">
           {noticia.categoria?.nombre || 'General'}
         </span>
-        <h3 className="text-lg font-bold text-slate-900 leading-tight group-hover:text-primary transition-colors">
+        <h3 className="text-lg font-bold text-slate-900 leading-tight group-hover:text-primario-claro transition-colors">
           {noticia.titulo}
         </h3>
         <p className="mt-2 text-sm text-slate-500 line-clamp-2">

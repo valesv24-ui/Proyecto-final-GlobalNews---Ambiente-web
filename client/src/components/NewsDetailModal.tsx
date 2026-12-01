@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { resolverImagen } from '../services/api';
 import type { Noticia } from '../services/noticiasService.js';
+import { MapaNoticia } from './MapaNoticia.js';
 
 interface NewsDetailModalProps {
   noticia: Noticia | null;
@@ -34,8 +35,8 @@ export const NewsDetailModal = ({ noticia, onClose }: NewsDetailModalProps) => {
 
         <div className="max-h-[90vh] overflow-y-auto">
           <header className="p-6 border-b bg-slate-50">
-             <div className="flex items-center gap-2 text-sm font-semibold text-primary uppercase tracking-wider">
-               <span className="rounded bg-primary/10 px-2.5 py-0.5">
+             <div className="flex items-center gap-2 text-sm font-semibold text-primario uppercase tracking-wider">
+               <span className="rounded bg-primario/10 px-2.5 py-0.5">
                  {noticia.categoria?.nombre || 'General'}
                </span>
              </div>
@@ -79,12 +80,15 @@ export const NewsDetailModal = ({ noticia, onClose }: NewsDetailModalProps) => {
             {noticia.latitud != null && noticia.longitud != null && (
               <section className="mt-8 border-t pt-8">
                 <h2 className="text-2xl font-bold mb-4 text-slate-800">Ubicación</h2>
-                <div className="h-64 w-full rounded-xl bg-slate-200 overflow-hidden relative flex items-center justify-center text-slate-500 p-4 text-center">
-                  <p>
-                    [Mapa interactivo: {noticia.ubicacion_nombre || 'Ubicación desconocida'}]<br/>
-                    Coordenadas: {Number(noticia.latitud).toFixed(4)}, {Number(noticia.longitud).toFixed(4)}
-                  </p>
-                </div>
+                <p className="mb-3 text-slate-500">
+                  {noticia.ubicacion_nombre || 'Ubicación desconocida'} ·{' '}
+                  {Number(noticia.latitud).toFixed(4)}, {Number(noticia.longitud).toFixed(4)}
+                </p>
+                <MapaNoticia
+                  latitud={Number(noticia.latitud)}
+                  longitud={Number(noticia.longitud)}
+                  ubicacion={noticia.ubicacion_nombre}
+                />
               </section>
             )}
           </div>

@@ -69,20 +69,20 @@ export const NewsList = ({ canEdit, canDelete, onEdit, onDelete, onView, onRefre
           <input
             type="text"
             placeholder="Buscar noticias..."
-            className="rounded-lg border border-slate-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="rounded-lg border border-slate-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primario-claro"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
           <button 
             type="submit"
-            className="rounded-lg bg-primary px-4 py-2 text-white hover:bg-primary-dark transition-colors"
+            className="rounded-lg bg-primario px-4 py-2 text-white hover:bg-primario-hover transition-colors"
           >
             Buscar
           </button>
         </form>
 
         <select
-          className="rounded-lg border border-slate-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="rounded-lg border border-slate-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primario-claro"
           value={categoriaId || ''}
           onChange={(e) => setCategoriaId(e.target.value ? Number(e.target.value) : undefined)}
         >
@@ -97,7 +97,7 @@ export const NewsList = ({ canEdit, canDelete, onEdit, onDelete, onView, onRefre
 
       {loading ? (
         <div className="flex h-64 items-center justify-center">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-primario-claro border-t-transparent"></div>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
