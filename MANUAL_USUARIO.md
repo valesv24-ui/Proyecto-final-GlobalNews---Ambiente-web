@@ -17,7 +17,7 @@ Sitio: **http://localhost:5173** (con la API corriendo en http://localhost:3001)
 ### Iniciar sesión
 1. Abra el sitio y pulse **Acceso usuarios** (en el menú o en el pie de página).
 2. Escriba su correo y contraseña y pulse **Iniciar sesión**.
-3. La sesión dura 8 horas; puede cerrarla desde **Perfil → Cerrar sesión**.
+3. La sesión dura 8 horas; puede cerrarla con **Cerrar sesión** en la barra superior.
 
 ### Crear una cuenta
 1. En **Crear cuenta**, complete nombre, correo y contraseña (mínimo 8 caracteres, con letras y números).
@@ -25,7 +25,7 @@ Sitio: **http://localhost:5173** (con la API corriendo en http://localhost:3001)
 3. Al registrarse inicia sesión automáticamente. *El rol Administrador no puede crearse desde el formulario.*
 
 ### Perfil
-En **Perfil** (menú superior) puede ver sus datos y su plan, y actualizar su nombre, correo y contraseña. Los cambios se guardan al pulsar **Guardar cambios**.
+En **Perfil** (menú superior) puede ver su nombre, correo, rol y plan de suscripción.
 
 ### Widgets de ayuda
 En el Inicio, la columna izquierda muestra siempre:
