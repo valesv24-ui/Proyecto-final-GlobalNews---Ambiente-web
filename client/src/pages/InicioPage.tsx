@@ -8,6 +8,7 @@ import type { Categoria } from '../services/categoriasService.js';
 import { NewsList } from '../components/NewsList.js';
 import { NewsDetailModal } from '../components/NewsDetailModal.js';
 import { NewsFormModal } from '../components/NewsFormModal.js';
+import WidgetsPanel from '../components/WidgetsPanel.js';
 
 /**
  * Página de inicio.
@@ -45,6 +46,12 @@ function BienvenidaPublica() {
       <p className={estadoApi === 'error' ? 'text-error' : estadoApi === 'ok' ? 'text-exito' : ''}>
         {estadoApi === 'cargando' ? 'Conectando con la API...' : mensaje}
       </p>
+      <p className="text-slate-500">Inicia sesión o regístrate para consultar las noticias.</p>
+
+      {/* Widgets informativos (tipo de cambio y clima de Alajuela) para visitantes */}
+      <div className="pt-4">
+        <WidgetsPanel />
+      </div>
     </section>
   );
 }
@@ -111,14 +118,22 @@ function InicioConSesion({ esAdministrador, nombre }: { esAdministrador: boolean
         )}
       </div>
 
-      {/* Buscador, filtro por categoría y noticias creadas: el mismo NewsList de la vista Noticias */}
-      <NewsList
-        canEdit={esAdministrador}
-        canDelete={esAdministrador}
-        onEdit={esAdministrador ? openEditModal : undefined}
-        onDelete={esAdministrador ? handleEliminar : undefined}
-        onView={openViewModal}
-      />
+      {/* Layout principal: widgets a la izquierda y noticias al centro.
+          En la Fase 3 se agrega aquí la columna derecha de publicidad aprobada. */}
+      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <aside>
+          <WidgetsPanel />
+        </aside>
+
+        {/* Buscador, filtro por categoría y noticias creadas: el mismo NewsList de la vista Noticias */}
+        <NewsList
+          canEdit={esAdministrador}
+          canDelete={esAdministrador}
+          onEdit={esAdministrador ? openEditModal : undefined}
+          onDelete={esAdministrador ? handleEliminar : undefined}
+          onView={openViewModal}
+        />
+      </div>
 
       {isFormOpen && (
         <NewsFormModal

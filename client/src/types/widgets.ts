@@ -6,7 +6,8 @@ export interface Clima {
   sensacion: number;
   humedad: number;
   descripcion: string;
-  icono_url: string;
+  /** Emoji según el código meteorológico (Open-Meteo) */
+  icono: string;
   actualizado: string;
 }
 
