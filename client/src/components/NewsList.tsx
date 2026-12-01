@@ -101,7 +101,7 @@ export const NewsList = ({ canEdit, canDelete, onEdit, onDelete, onView, onRefre
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-primario-claro border-t-transparent"></div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-6">
           {noticias.length > 0 ? (
             noticias.map((n) => (
               <NewsCard 
