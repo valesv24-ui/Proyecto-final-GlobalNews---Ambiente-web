@@ -12,8 +12,11 @@ router.get('/', noticiaController.listar);
 router.get('/:id', noticiaController.buscar);
 
 // Administrador
-router.post('/', autenticar, autorizar('administrador'), validar({ body: esquemaNoticia }), upload.single('imagen'), noticiaController.crear);
-router.put('/:id', autenticar, autorizar('administrador', 'publicitario'), validar({ params: esquemaNoticiaId, body: esquemaNoticia }), upload.single('imagen'), noticiaController.actualizar);
+// NOTA: upload.single debe ir ANTES de validar: el formulario envía multipart/form-data
+// y req.body recién se llena cuando multer lo procesa. Si se valida antes, body llega vacío
+// y toda creación/editación falla con 400.
+router.post('/', autenticar, autorizar('administrador'), upload.single('imagen'), validar({ body: esquemaNoticia }), noticiaController.crear);
+router.put('/:id', autenticar, autorizar('administrador', 'publicitario'), upload.single('imagen'), validar({ params: esquemaNoticiaId, body: esquemaNoticia }), noticiaController.actualizar);
 router.delete('/:id', autenticar, autorizar('administrador', 'publicitario'), noticiaController.eliminar);
 
 export default router;

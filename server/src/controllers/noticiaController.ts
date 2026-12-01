@@ -39,13 +39,10 @@ export const noticiaController = {
         autor_id, ubicacion_nombre, latitud, longitud, publica 
       } = req.body;
 
-      // Encontrar palabras clave (IDs) desde el body si vienen como string/array
-      let palabras_claveIds: number[] = [];
-      if (req.body.palabras_clave) {
-        palabras_claveIds = Array.isArray(req.body.palabras_clave) 
-          ? req.body.palabras_clave.map(Number)
-          : [Number(req.body.palabras_clave)];
-      }
+      // Palabras clave enviadas como nombres (ya validadas y limpias por Zod)
+      const palabrasClaveNombres: string[] = Array.isArray(req.body.palabras_clave)
+        ? req.body.palabras_clave
+        : [];
 
       const nuevaNoticia = await noticiaService.create({
         titulo,
@@ -55,10 +52,10 @@ export const noticiaController = {
         categoria_id: Number(categoria_id),
         autor_id: autor_id ? Number(autor_id) : null,
         ubicacion_nombre,
-        latitud: latitud ? Number(latitud) : undefined,
-        longitud: longitud ? Number(longitud) : undefined,
+        latitud: latitud !== undefined && latitud !== '' ? Number(latitud) : undefined,
+        longitud: longitud !== undefined && longitud !== '' ? Number(longitud) : undefined,
         publica: publica === 'true'
-      } as any, palabras_claveIds);
+      } as any, palabrasClaveNombres);
 
       res.status(201).json({ ok: true, data: nuevaNoticia });
     } catch (error) {
@@ -87,20 +84,18 @@ export const noticiaController = {
         categoria_id: req.body.categoria_id ? Number(req.body.categoria_id) : undefined,
         autor_id: req.body.autor_id ? Number(req.body.autor_id) : undefined,
         ubicacion_nombre: req.body.ubicacion_nombre,
-        latitud: req.body.latitud ? Number(req.body.latitud) : undefined,
-        longitud: req.body.longitud ? Number(req.body.longitud) : undefined,
+        latitud: req.body.latitud !== undefined ? Number(req.body.latitud) : undefined,
+        longitud: req.body.longitud !== undefined ? Number(req.body.longitud) : undefined,
         publica: req.body.publica === 'true' ? true : undefined,
         imagen_url: nuevaImagenUrl ?? req.body.imagen_url
       };
 
-      let palabras_claveIds: number[] = [];
-      if (req.body.palabras_clave) {
-        palabras_claveIds = Array.isArray(req.body.palabras_clave) 
-          ? req.body.palabras_clave.map(Number)
-          : [Number(req.body.palabras_clave)];
-      }
+      // Nombres de palabras clave (undefined = no tocar las existentes)
+      const palabrasClaveNombres: string[] | undefined = Array.isArray(req.body.palabras_clave)
+        ? req.body.palabras_clave
+        : undefined;
 
-      const actualizada = await noticiaService.update(id, datos, palabras_claveIds);
+      const actualizada = await noticiaService.update(id, datos, palabrasClaveNombres);
       res.json({ ok: true, data: actualizada });
     } catch (error) {
       next(error);

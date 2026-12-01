@@ -1,4 +1,5 @@
 import pool from '../config/db.js';
+import type { PoolClient } from 'pg';
 
 export interface Noticia {
   id: number;
@@ -20,11 +21,38 @@ export interface Noticia {
 }
 
 export const noticiaModel = {
+  /**
+   * Busca o crea palabras clave por nombre (tabla palabras_clave, nombre UNIQUE)
+   * y devuelve sus IDs. Se ejecuta dentro de la misma transacción de la noticia.
+   */
+  async resolverPalabrasClave(
+    client: PoolClient,
+    nombres?: string[],
+  ): Promise<number[]> {
+    if (!nombres || nombres.length === 0) return [];
+    const ids: number[] = [];
+    for (const nombre of nombres) {
+      const r = await client.query(
+        `INSERT INTO palabras_clave (nombre)
+         VALUES ($1)
+         ON CONFLICT (nombre) DO UPDATE SET nombre = EXCLUDED.nombre
+         RETURNING id`,
+        [nombre],
+      );
+      ids.push(r.rows[0].id);
+    }
+    return ids;
+  },
+
   async listar(filtro: { categoriaId?: number, busqueda?: string } = {}): Promise<Noticia[]> {
     let query = `
-      SELECT n.*, c.nombre as categoria_nombre 
+      SELECT n.*, c.nombre as categoria_nombre,
+             COALESCE(array_agg(pw.nombre ORDER BY pw.nombre)
+                      FILTER (WHERE pw.id IS NOT NULL), '{}') as palabras_clave
       FROM noticias n
       JOIN categorias c ON n.categoria_id = c.id
+      LEFT JOIN noticia_palabra_clave npc ON npc.noticia_id = n.id
+      LEFT JOIN palabras_clave pw ON pw.id = npc.palabra_clave_id
     `;
     const params: any[] = [];
     
@@ -40,18 +68,28 @@ export const noticiaModel = {
       query += ` AND (n.titulo ILIKE $${params.length} OR n.contenido ILIKE $${params.length})`;
     }
 
-    query += ` ORDER BY n.creado_en DESC`;
+    query += ` GROUP BY n.id, c.nombre ORDER BY n.creado_en DESC`;
 
     const res = await pool.query(query, params);
     return res.rows;
   },
 
   async buscarPorId(id: number): Promise<Noticia | null> {
-    const res = await pool.query('SELECT * FROM noticias WHERE id = $1', [id]);
+    const res = await pool.query(
+      `SELECT n.*,
+              COALESCE(array_agg(pw.nombre ORDER BY pw.nombre)
+                       FILTER (WHERE pw.id IS NOT NULL), '{}') as palabras_clave
+       FROM noticias n
+       LEFT JOIN noticia_palabra_clave npc ON npc.noticia_id = n.id
+       LEFT JOIN palabras_clave pw ON pw.id = npc.palabra_clave_id
+       WHERE n.id = $1
+       GROUP BY n.id`,
+      [id],
+    );
     return res.rows[0] || null;
   },
 
-  async crear(datos: Noticia, palabras_claveIds?: number[]): Promise<Noticia> {
+  async crear(datos: Noticia, palabrasClaveNombres?: string[]): Promise<Noticia> {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
@@ -71,14 +109,15 @@ export const noticiaModel = {
 
       const nuevaNoticia = res.rows[0];
 
-      if (palabras_claveIds && palabras_claveIds.length > 0) {
-        for (const pkId of palabras_claveIds) {
-          await client.query(
-            'INSERT INTO noticia_palabra_clave (noticia_id, palabra_clave_id) VALUES ($1, $2)',
-            [nuevaNoticia.id, pkId]
-          );
-        }
+      const palabrasClaveIds = await this.resolverPalabrasClave(client, palabrasClaveNombres);
+      for (const pkId of palabrasClaveIds) {
+        await client.query(
+          'INSERT INTO noticia_palabra_clave (noticia_id, palabra_clave_id) VALUES ($1, $2)',
+          [nuevaNoticia.id, pkId]
+        );
       }
+
+      nuevaNoticia.palabras_clave = palabrasClaveNombres ?? [];
 
       await client.query('COMMIT');
       return nuevaNoticia;
@@ -90,7 +129,7 @@ export const noticiaModel = {
     }
   },
 
-  async actualizar(id: number, datos: Partial<Noticia>, palabras_claveIds?: number[]): Promise<Noticia> {
+  async actualizar(id: number, datos: Partial<Noticia>, palabrasClaveNombres?: string[]): Promise<Noticia> {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
@@ -124,9 +163,10 @@ export const noticiaModel = {
       if (res.rowCount === 0) throw new Error('Noticia no encontrada');
 
       // Actualizar palabras clave (borrar anteriores y poner nuevas)
-      if (palabras_claveIds) {
+      if (palabrasClaveNombres) {
         await client.query('DELETE FROM noticia_palabra_clave WHERE noticia_id = $1', [id]);
-        for (const pkId of palabras_claveIds) {
+        const palabrasClaveIds = await this.resolverPalabrasClave(client, palabrasClaveNombres);
+        for (const pkId of palabrasClaveIds) {
           await client.query(
             'INSERT INTO noticia_palabra_clave (noticia_id, palabra_clave_id) VALUES ($1, $2)',
             [id, pkId]
@@ -135,7 +175,9 @@ export const noticiaModel = {
       }
 
       await client.query('COMMIT');
-      return res.rows[0];
+      const noticia = res.rows[0];
+      if (palabrasClaveNombres) noticia.palabras_clave = palabrasClaveNombres;
+      return noticia;
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;

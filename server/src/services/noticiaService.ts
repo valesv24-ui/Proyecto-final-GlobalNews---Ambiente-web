@@ -9,12 +9,12 @@ export const noticiaService = {
     return await noticiaModel.buscarPorId(id);
   },
 
-  async create(datos: Omit<Noticia, 'id' | 'creado_en' | 'actualizado_en'>, palabras_claveIds?: number[]) {
-    return await noticiaModel.crear(datos as any, palabras_claveIds);
+  async create(datos: Omit<Noticia, 'id' | 'creado_en' | 'actualizado_en'>, palabrasClaveNombres?: string[]) {
+    return await noticiaModel.crear(datos as any, palabrasClaveNombres);
   },
 
-  async update(id: number, datos: Partial<Noticia>, palabras_claveIds?: number[]) {
-    return await noticiaModel.actualizar(id, datos, palabras_claveIds);
+  async update(id: number, datos: Partial<Noticia>, palabrasClaveNombres?: string[]) {
+    return await noticiaModel.actualizar(id, datos, palabrasClaveNombres);
   },
 
   async delete(id: number) {

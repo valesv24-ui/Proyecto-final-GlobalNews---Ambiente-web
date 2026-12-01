@@ -1,24 +1,48 @@
 import { z } from 'zod';
 
-export const esquemaNoticia = z.object({
-  titulo: z.string().min(1, "El título es obligatorio").max(200),
-  resumen: z.string().max(400).optional(),
-  contenido: z.string().min(10, "El contenido debe tener al menos 10 caracteres"),
-  categoria_id: z.coerce.number().int().positive(),
-  autor_id: z.coerce.number().int().nonnegative().optional(),
-  ubicacion_nombre: z.string().max(150).optional(),
-  latitud: z.coerce.number().min(-90).max(90).optional(),
-  longitud: z.coerce.number().min(-180).max(180).optional(),
-  publica: z.preprocess((val) => val === 'true', z.boolean().optional()),
-  // Si vienen como array de IDs
-  palabras_clave: z.preprocess((val) => {
-    if (Array.isArray(val)) return val.map(Number);
-    if (typeof val === 'string') return [Number(val)];
-    return [];
-  }, z.array(z.number())).optional(),
-});
+/** Convierte cadenas vacías (inputs sin llenar del formulario) en "no enviado" */
+const vacioAIndefinido = (val: unknown) => (val === '' ? undefined : val);
+
+/** Coordenada opcional: vacío -> undefined; si viene, debe ser número en rango */
+const coordenada = (min: number, max: number) =>
+  z.preprocess(
+    vacioAIndefinido,
+    z.coerce.number().min(min).max(max).optional(),
+  );
+
+/**
+ * Palabras clave: el formulario envía texto libre separado por comas
+ * (ej. "clima, San Carlos"). Se transforma en un arreglo de nombres limpios.
+ * También acepta un arreglo de strings (varios campos con el mismo nombre).
+ */
+const nombresPalabrasClave = z.preprocess((val) => {
+  if (val === undefined || val === null) return undefined;
+  const trozos = Array.isArray(val)
+    ? val.flatMap((v) => String(v).split(','))
+    : String(val).split(',');
+  return trozos.map((s) => s.trim()).filter((s) => s.length > 0);
+}, z.array(z.string().min(1).max(60)).optional());
+
+export const esquemaNoticia = z
+  .object({
+    titulo: z.string().min(1, "El título es obligatorio").max(200),
+    resumen: z.preprocess(vacioAIndefinido, z.string().max(400).optional()),
+    contenido: z.string().min(10, "El contenido debe tener al menos 10 caracteres"),
+    categoria_id: z.coerce.number().int().positive(),
+    autor_id: z.preprocess(vacioAIndefinido, z.coerce.number().int().positive().optional()),
+    ubicacion_nombre: z.preprocess(vacioAIndefinido, z.string().max(150).optional()),
+    latitud: coordenada(-90, 90),
+    longitud: coordenada(-180, 180),
+    publica: z.preprocess((val) => val === 'true', z.boolean().optional()),
+    // Nombres de palabras clave (se buscan o crean en la tabla palabras_clave)
+    palabras_clave: nombresPalabrasClave,
+  })
+  // La BD exige latitud y longitud juntas (chk_noticias_coordenadas)
+  .refine((d) => (d.latitud === undefined) === (d.longitud === undefined), {
+    message: 'Debes enviar latitud y longitud juntas, o ninguna',
+    path: ['latitud'],
+  });
 
 export const esquemaNoticiaId = z.object({
   id: z.coerce.number().int().positive(),
 });
-
