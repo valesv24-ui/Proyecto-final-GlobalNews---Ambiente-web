@@ -21,6 +21,7 @@ const formularioVacio = {
   ubicacion_nombre: '',
   latitud: '',
   longitud: '',
+  palabras_clave: '',
 };
 
 /**
@@ -41,6 +42,7 @@ export const NewsFormModal = ({ noticia, categorias, onClose, onGuardado }: News
           ubicacion_nombre: noticia.ubicacion_nombre || '',
           latitud: noticia.latitud?.toString() || '',
           longitud: noticia.longitud?.toString() || '',
+          palabras_clave: (noticia.palabras_clave ?? []).join(', '),
         }
       : { ...formularioVacio },
   );
@@ -57,6 +59,7 @@ export const NewsFormModal = ({ noticia, categorias, onClose, onGuardado }: News
     data.append('ubicacion_nombre', formData.ubicacion_nombre);
     data.append('latitud', formData.latitud);
     data.append('longitud', formData.longitud);
+    data.append('palabras_clave', formData.palabras_clave);
     if (imageFile) data.append('imagen', imageFile);
 
     try {
@@ -98,6 +101,16 @@ export const NewsFormModal = ({ noticia, categorias, onClose, onGuardado }: News
                 <input className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primary outline-none" placeholder="Latitud" value={formData.latitud} onChange={e => setFormData({...formData, latitud: e.target.value})} />
                 <input className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primary outline-none" placeholder="Longitud" value={formData.longitud} onChange={e => setFormData({...formData, longitud: e.target.value})} />
                 <input className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primary outline-none" placeholder="Ubicación" value={formData.ubicacion_nombre} onChange={e => setFormData({...formData, ubicacion_nombre: e.target.value})} />
+              </div>
+
+              <div>
+                <input
+                  className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primary outline-none"
+                  placeholder="Palabras clave (separadas por comas, ej: clima, San Carlos)"
+                  value={formData.palabras_clave}
+                  onChange={e => setFormData({...formData, palabras_clave: e.target.value})}
+                />
+                <p className="text-xs text-slate-500 mt-1">Cada palabra clave se guarda en la base de datos y se asocia a la noticia.</p>
               </div>
             </div>
 

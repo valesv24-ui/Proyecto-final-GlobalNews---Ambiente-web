@@ -65,6 +65,16 @@ export const NewsDetailModal = ({ noticia, onClose }: NewsDetailModalProps) => {
               ))}
             </div>
 
+            {noticia.palabras_clave && noticia.palabras_clave.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-2">
+                {noticia.palabras_clave.map((pk) => (
+                  <span key={pk} className="rounded-full bg-slate-100 text-slate-600 px-3 py-1 text-xs font-medium">
+                    #{pk}
+                  </span>
+                ))}
+              </div>
+            )}
+
             {noticia.latitud != null && noticia.longitud != null && (
               <section className="mt-8 border-t pt-8">
                 <h2 className="text-2xl font-bold mb-4 text-slate-800">Ubicación</h2>

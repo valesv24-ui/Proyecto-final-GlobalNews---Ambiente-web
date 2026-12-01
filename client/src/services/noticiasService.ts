@@ -15,6 +15,7 @@ export interface Noticia {
   creado_en: string;
   actualizado_en: string;
   categoria?: any;
+  palabras_clave?: string[];
 }
 
 export const noticiasService = {
