@@ -8,7 +8,8 @@ export interface Clima {
   /** Porcentaje */
   humedad: number;
   descripcion: string;
-  icono_url: string;
+  /** Emoji según el código meteorológico (Open-Meteo ya no envía URLs de íconos) */
+  icono: string;
   actualizado: string;
 }
 

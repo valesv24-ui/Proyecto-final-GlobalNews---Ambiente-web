@@ -29,9 +29,9 @@ interface Env {
     secreto: string;
     expiraEn: string;
   };
-  // Widgets de API externa. La llave es opcional: sin ella el servidor arranca y solo el widget del clima avisa que no está configurado
+  // Widgets de API externa: Open-Meteo y ExchangeRate-API no requieren llave,
+  // así que el widget del clima funciona sin configurar nada (ubicación por defecto: Alajuela)
   widgets: {
-    openWeatherApiKey: string;
     ubicacion: string;
     latitud: number;
     longitud: number;
@@ -52,18 +52,17 @@ export const env: Env = {
   db: {
     host: process.env.DB_HOST ?? 'localhost',
     port: Number(process.env.DB_PORT ?? 5432),
-    user: process.env.DB_USER ?? 'postgres',
-    password: process.env.DB_PASSWORD ?? '',
-    name: process.env.DB_NAME ?? 'globalnews',
+    user: process.env.DB_USER ?? ,
+    password: process.env.DB_PASSWORD  '',
+    name: process.env.DB_NAME ,
   },
   jwt: {
     secreto: requerida('JWT_SECRET'),
-    expiraEn: process.env.JWT_EXPIRES_IN ?? '8h',
+    expiraEn: process.env.JWT_EXPIRES_IN ??,
   },
   widgets: {
-    openWeatherApiKey: process.env.OPENWEATHER_API_KEY ?? '',
-    ubicacion: process.env.WIDGET_UBICACION ?? 'Ciudad Quesada, San Carlos',
-    latitud: numeroOpcional('WIDGET_LAT', 10.3236),
-    longitud: numeroOpcional('WIDGET_LON', -84.4283),
+    ubicacion: process.env.WIDGET_UBICACION,
+    latitud: numeroOpcional,
+    longitud: numeroOpcional,
   },
 };

@@ -5,10 +5,9 @@ import type { Clima, TipoCambio } from '../types/widgets.js';
 
 /*
  * Servicio de widgets: consulta APIs externas en nombre del frontend.
- * - La llave de la API vive solo en el servidor (.env) y nunca llega al navegador.
+ * - Open-Meteo y ExchangeRate-API v6 son gratuitas y NO requieren llave.
  * - Los resultados se guardan en memoria unos minutos: así muchos visitantes
  *   no agotan el límite de peticiones del proveedor.
- * - NUNCA se escriben en mensajes ni en consola las URLs con la llave.
  */
 
 const TIEMPO_LIMITE_MS = 5000;
@@ -52,9 +51,6 @@ async function pedirJson(url: string, servicio: string): Promise<unknown> {
 
   if (!respuesta.ok) {
     console.error(`[widgets] ${servicio} respondió con código ${respuesta.status}`);
-    if (respuesta.status === 401) {
-      console.error('[widgets] La llave de la API es inválida o todavía no está activa (revise el .env)');
-    }
     throw new AppError(502, `El servicio de ${servicio} no está disponible por ahora`);
   }
 
@@ -66,32 +62,59 @@ async function pedirJson(url: string, servicio: string): Promise<unknown> {
 }
 
 // ---------------------------------------------------------------------
-// Clima (OpenWeatherMap - requiere llave)
+// Clima (Open-Meteo - gratuito y sin llave)
 // ---------------------------------------------------------------------
 const esquemaClima = z.object({
-  main: z.object({ temp: z.number(), feels_like: z.number(), humidity: z.number() }),
-  weather: z
-    .array(z.object({ description: z.string(), icon: z.string().regex(/^\d{2}[dn]$/) }))
-    .min(1),
+  current: z.object({
+    temperature_2m: z.number(),
+    relative_humidity_2m: z.number(),
+    apparent_temperature: z.number(),
+    weather_code: z.number().int(),
+  }),
 });
 
-function capitalizar(texto: string): string {
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
-}
+/**
+ * Traducción de los códigos meteorológicos WMO que devuelve Open-Meteo
+ * a una descripción en español y un emoji representativo.
+ */
+const CODIGOS_CIMA: Record<number, { descripcion: string; icono: string }> = {
+  0: { descripcion: 'Cielo despejado', icono: '☀️' },
+  1: { descripcion: 'Mayormente despejado', icono: '🌤️' },
+  2: { descripcion: 'Parcialmente nublado', icono: '⛅' },
+  3: { descripcion: 'Nublado', icono: '☁️' },
+  45: { descripcion: 'Niebla', icono: '🌫️' },
+  48: { descripcion: 'Niebla con escarcha', icono: '🌫️' },
+  51: { descripcion: 'Llovizna ligera', icono: '🌦️' },
+  53: { descripcion: 'Llovizna moderada', icono: '🌦️' },
+  55: { descripcion: 'Llovizna intensa', icono: '🌧️' },
+  61: { descripcion: 'Lluvia ligera', icono: '🌧️' },
+  63: { descripcion: 'Lluvia moderada', icono: '🌧️' },
+  65: { descripcion: 'Lluvia intensa', icono: '🌧️' },
+  66: { descripcion: 'Lluvia helada', icono: '🌧️' },
+  67: { descripcion: 'Lluvia helada intensa', icono: '🌧️' },
+  71: { descripcion: 'Nieve ligera', icono: '❄️' },
+  73: { descripcion: 'Nieve moderada', icono: '❄️' },
+  75: { descripcion: 'Nieve intensa', icono: '❄️' },
+  77: { descripcion: 'Granizo fino', icono: '❄️' },
+  80: { descripcion: 'Chubazos ligeros', icono: '🌦️' },
+  81: { descripcion: 'Chubazos moderados', icono: '🌧️' },
+  82: { descripcion: 'Chubazos fuertes', icono: '⛈️' },
+  85: { descripcion: 'Chubazos de nieve', icono: '🌨️' },
+  86: { descripcion: 'Chubazos de nieve fuertes', icono: '🌨️' },
+  95: { descripcion: 'Tormenta eléctrica', icono: '⛈️' },
+  96: { descripcion: 'Tormenta con granizo', icono: '⛈️' },
+  99: { descripcion: 'Tormenta con granizo fuerte', icono: '⛈️' },
+};
 
 export async function obtenerClima(): Promise<Clima> {
-  const llave = env.widgets.openWeatherApiKey;
-  if (!llave) throw new AppError(503, 'El widget del clima no está configurado en el servidor');
-
   return conCache('clima', TTL_CLIMA_MS, async () => {
     const parametros = new URLSearchParams({
-      lat: String(env.widgets.latitud),
-      lon: String(env.widgets.longitud),
-      units: 'metric',
-      lang: 'es',
-      appid: llave,
+      latitude: String(env.widgets.latitud),
+      longitude: String(env.widgets.longitud),
+      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code',
+      timezone: 'America/Costa_Rica',
     });
-    const datos = await pedirJson(`https://api.openweathermap.org/data/2.5/weather?${parametros}`, 'clima');
+    const datos = await pedirJson(`https://api.open-meteo.com/v1/forecast?${parametros}`, 'clima');
 
     const resultado = esquemaClima.safeParse(datos);
     if (!resultado.success) {
@@ -99,15 +122,16 @@ export async function obtenerClima(): Promise<Clima> {
       throw new AppError(502, 'El servicio de clima devolvió una respuesta inválida');
     }
 
-    const { main, weather } = resultado.data;
-    const actual = weather[0]!;
+    const actual = CODIGOS_CIMA[resultado.data.current.weather_code]
+      ?? { descripcion: 'Condiciones desconocidas', icono: '🌡️' };
+
     return {
       ubicacion: env.widgets.ubicacion,
-      temperatura: Math.round(main.temp),
-      sensacion: Math.round(main.feels_like),
-      humedad: Math.round(main.humidity),
-      descripcion: capitalizar(actual.description),
-      icono_url: `https://openweathermap.org/img/wn/${actual.icon}@2x.png`,
+      temperatura: Math.round(resultado.data.current.temperature_2m),
+      sensacion: Math.round(resultado.data.current.apparent_temperature),
+      humedad: Math.round(resultado.data.current.relative_humidity_2m),
+      descripcion: actual.descripcion,
+      icono: actual.icono,
       actualizado: new Date().toISOString(),
     };
   });
