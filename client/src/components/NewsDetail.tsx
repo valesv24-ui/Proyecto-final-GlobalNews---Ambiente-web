@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
+import { resolverImagen } from '../services/api';
 import { noticiasService } from '../services/noticiasService.js';
 import type { Noticia } from '../services/noticiasService.js';
 
@@ -47,7 +48,7 @@ export const NewsDetail = () => {
         {noticia.imagen_url && (
           <div className="mb-8 overflow-hidden rounded-2xl shadow-xl aspect-video">
             <img 
-              src={noticia.imagen_url} 
+              src={resolverImagen(noticia.imagen_url)} 
               alt={noticia.titulo} 
               className="h-full w-full object-cover"
             />

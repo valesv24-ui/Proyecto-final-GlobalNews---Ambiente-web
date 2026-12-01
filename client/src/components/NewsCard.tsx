@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { resolverImagen } from '../services/api';
 import type { Noticia } from '../services/noticiasService.js';
 import { Eye, Edit, Trash2 } from 'lucide-react';
 
@@ -17,7 +18,7 @@ export const NewsCard = ({ noticia, canEdit, canDelete, onEdit, onDelete, onView
       <Link to={`/noticias/${noticia.id}`} className="block aspect-video w-full overflow-hidden bg-slate-200 relative">
         {noticia.imagen_url ? (
           <img
-            src={noticia.imagen_url}
+            src={resolverImagen(noticia.imagen_url)}
             alt={noticia.titulo}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
           />

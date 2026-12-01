@@ -3,6 +3,19 @@ import type { ErrorCampo, RespuestaError } from '../types/api';
 /** URL base de la API, se configura en el archivo .env (VITE_API_URL) */
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3001/api';
 
+/** Origen del servidor sin el sufijo /api (ej. http://localhost:3001), para archivos subidos */
+export const URL_BASE: string = API_URL.replace(/\/api\/?$/, '');
+
+/**
+ * Convierte la imagen_url de una noticia en una dirección que el navegador pueda cargar.
+ * - Rutas relativas del server ("/uploads/...") -> se les antepone el origen de la API.
+ * - URLs absolutas (https://picsum.photos/...) -> se dejan igual.
+ */
+export function resolverImagen(url?: string | null): string {
+  if (!url) return '';
+  return url.startsWith('/') ? `${URL_BASE}${url}` : url;
+}
+
 /** Clave con la que se guarda el token en localStorage */
 const CLAVE_TOKEN = 'globalnews_token';
 
