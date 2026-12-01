@@ -77,7 +77,7 @@ export default function PagoPage() {
   const estado = ubicacion.state as EstadoPago | null;
 
   const [paquete, setPaquete] = useState<PaquetePauta | null>(null);
-  const [cargando, setCargando] = useState(true);
+  const [cargando, setCargando] = useState(estado?.paqueteId !== undefined);
   const [tarjeta, setTarjeta] = useState<DatosTarjeta>(TARJETA_VACIA);
   const [errores, setErrores] = useState<Errores>({});
   const [procesando, setProcesando] = useState(false);
@@ -87,6 +87,9 @@ export default function PagoPage() {
   const paqueteId = estado?.paqueteId;
 
   useEffect(() => {
+    // Tras un pago aprobado el estado del historial se limpia y paqueteId queda
+    // undefined: no hay que recargar ni borrar el paquete de la pantalla de éxito.
+    if (paqueteId === undefined) return;
     let cancelado = false;
     obtenerPaquetes()
       .then((lista) => {
