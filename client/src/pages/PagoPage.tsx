@@ -110,7 +110,7 @@ export default function PagoPage() {
 
   async function manejarEnvio(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (procesando || !paquete) return;
+    if (procesando || !paquete || !estado) return;
     const encontrados = validar(tarjeta);
     setErrores(encontrados);
     if (Object.keys(encontrados).length > 0) return;
@@ -118,7 +118,9 @@ export default function PagoPage() {
     setRechazo(null);
     setProcesando(true);
     try {
-      const respuesta = await procesarPagoSimulado(tarjeta.numero);
+      // La tarjeta rechazada se resuelve en el cliente; si "pasa", la API registra
+      // el pago de la publicación (creándola primero si aún no existe).
+      const respuesta = await procesarPagoSimulado(tarjeta.numero, estado);
       if (respuesta.estado === 'completado') {
         setTarjeta(TARJETA_VACIA); // no conservamos datos de tarjeta
         setResultado(respuesta);
@@ -127,8 +129,8 @@ export default function PagoPage() {
       } else {
         setRechazo(respuesta.mensaje);
       }
-    } catch {
-      setRechazo('No se pudo procesar el pago. Intenta de nuevo.');
+    } catch (error: unknown) {
+      setRechazo(error instanceof Error ? error.message : 'No se pudo procesar el pago. Intenta de nuevo.');
     } finally {
       setProcesando(false);
     }

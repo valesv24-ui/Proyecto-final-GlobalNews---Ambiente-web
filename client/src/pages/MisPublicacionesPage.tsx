@@ -65,6 +65,7 @@ export default function MisPublicacionesPage() {
   function pagar(publicacion: Publicacion) {
     const estado: EstadoPago = {
       paqueteId: publicacion.paquete_id,
+      publicacionId: publicacion.id, // ya existe en el servidor: se paga directo, sin crear otra
       borrador: {
         tipo: publicacion.tipo,
         titulo: publicacion.titulo,

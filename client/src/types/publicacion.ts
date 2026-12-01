@@ -17,6 +17,11 @@ export interface BorradorPublicacion {
 export interface EstadoPago {
   paqueteId: number;
   borrador: BorradorPublicacion;
+  /**
+   * Id de una publicación ya guardada en "pendiente_pago" (botón "Pagar ahora").
+   * Si no viene, la pantalla de pago la crea antes de registrar el pago.
+   */
+  publicacionId?: number;
 }
 
 export type EstadoPublicacion = 'pendiente_pago' | 'pendiente_revision' | 'aprobada' | 'rechazada';

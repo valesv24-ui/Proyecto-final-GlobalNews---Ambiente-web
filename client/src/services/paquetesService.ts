@@ -1,15 +1,8 @@
-import { paquetesMock } from '../data/paquetesMock';
+import { peticion } from './api';
 import type { PaquetePauta } from '../types/paquete';
 
-/**
- * Obtiene los paquetes de pauta disponibles.
- *
- * TODO (cuando exista el endpoint): reemplazar el cuerpo por
- *   const datos = await peticion<{ paquetes: PaquetePauta[] }>('/paquetes');
- *   return datos.paquetes;
- * y importar `peticion` desde './api'. La página no necesita cambios.
- */
+/** Obtiene los paquetes de pauta activos desde GET /api/paquetes. */
 export async function obtenerPaquetes(): Promise<PaquetePauta[]> {
-  await new Promise((resolver) => setTimeout(resolver, 600)); // simula la red
-  return paquetesMock.filter((paquete) => paquete.activo);
+  const datos = await peticion<{ paquetes: PaquetePauta[] }>('/paquetes');
+  return datos.paquetes;
 }

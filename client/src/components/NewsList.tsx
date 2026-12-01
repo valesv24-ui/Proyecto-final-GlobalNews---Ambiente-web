@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { noticiasService } from '../services/noticiasService.js';
 import type { Noticia } from '../services/noticiasService.js';
 import { categoriasService } from '../services/categoriasService.js';
+import type { Categoria } from '../services/categoriasService.js';
 import { NewsCard } from './NewsCard.js';
 
 interface NewsListProps {
@@ -15,12 +16,12 @@ interface NewsListProps {
 }
 
 export const NewsList = ({ canEdit, canDelete, onEdit, onDelete, onView, onRefresh }: NewsListProps) => {
-  const [noticias, setNoticias] = useState<any[]>([]);
+  const [noticias, setNoticias] = useState<Noticia[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState('');
   const [categoriaId, setCategoriaId] = useState<number | undefined>(undefined);
-  const [categorias, setCategorias] = useState<any[]>([]);
+  const [categorias, setCategorias] = useState<Categoria[]>([]);
 
   const cargarNoticias = async () => {
     try {

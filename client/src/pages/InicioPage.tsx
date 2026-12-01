@@ -9,6 +9,7 @@ import { NewsList } from '../components/NewsList.js';
 import { NewsDetailModal } from '../components/NewsDetailModal.js';
 import { NewsFormModal } from '../components/NewsFormModal.js';
 import WidgetsPanel from '../components/WidgetsPanel.js';
+import PublicidadAprobada from '../components/PublicidadAprobada.js';
 
 /**
  * Página de inicio.
@@ -118,9 +119,9 @@ function InicioConSesion({ esAdministrador, nombre }: { esAdministrador: boolean
         )}
       </div>
 
-      {/* Layout principal: widgets a la izquierda y noticias al centro.
-          En la Fase 3 se agrega aquí la columna derecha de publicidad aprobada. */}
-      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+      {/* Layout principal: widgets a la izquierda, noticias al centro y
+          publicidad aprobada y vigente a la derecha. */}
+      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)_300px]">
         <aside>
           <WidgetsPanel />
         </aside>
@@ -133,6 +134,8 @@ function InicioConSesion({ esAdministrador, nombre }: { esAdministrador: boolean
           onDelete={esAdministrador ? handleEliminar : undefined}
           onView={openViewModal}
         />
+
+        <PublicidadAprobada />
       </div>
 
       {isFormOpen && (
