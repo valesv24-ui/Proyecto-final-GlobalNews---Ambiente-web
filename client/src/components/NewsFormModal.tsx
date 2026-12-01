@@ -109,7 +109,7 @@ export const NewsFormModal = ({ noticia, categorias, onClose, onGuardado }: News
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl my-8 overflow-hidden">
         <div className="p-6 border-b bg-slate-50 flex justify-between items-center">
           <h2 className="text-xl font-semibold">{editMode ? 'Editar Noticia' : 'Nueva Noticia'}</h2>
