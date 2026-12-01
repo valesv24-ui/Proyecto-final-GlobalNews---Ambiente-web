@@ -1,16 +1,6 @@
 import type { PoolClient } from 'pg';
 import pool from '../config/db.js';
-
-/** Fila de la tabla pagos (el monto NUMERIC llega como texto desde pg) */
-export interface PagoFila {
-  id: number;
-  publicacion_id: number;
-  monto: string;
-  metodo: string;
-  estado: 'pendiente' | 'completado' | 'fallido';
-  referencia_transaccion: string | null;
-  creado_en: Date;
-}
+import type { PagoFila } from '../types/publicidad.js';
 
 export const pagoModel = {
   /**

@@ -1,14 +1,5 @@
 import pool from '../config/db.js';
-
-/** Fila de paquetes_pauta. El precio llega como texto porque pg devuelve NUMERIC así. */
-export interface PaquetePauta {
-  id: number;
-  nombre: string;
-  descripcion: string | null;
-  precio: string;
-  duracion_dias: number;
-  activo: boolean;
-}
+import type { PaquetePauta } from '../types/publicidad.js';
 
 const CAMPOS = 'id, nombre, descripcion, precio, duracion_dias, activo';
 

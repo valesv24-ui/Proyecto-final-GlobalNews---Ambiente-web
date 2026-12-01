@@ -1,4 +1,5 @@
-import { publicacionModel, type TipoPublicacion } from '../models/publicacionModel.js';
+import { publicacionModel } from '../models/publicacionModel.js';
+import type { TipoPublicacion } from '../types/publicidad.js';
 import { paqueteModel } from '../models/paqueteModel.js';
 import { ErrorConflicto, ErrorNoEncontrado, ErrorSolicitud } from '../utils/errores.js';
 import type { DecisionRevision } from '../validators/publicacionValidator.js';
