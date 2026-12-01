@@ -15,14 +15,14 @@ Sitio: **http://localhost:5173** (con la API corriendo en http://localhost:3001)
 ## 1. Común a todos los roles
 
 ### Iniciar sesión
-1. Abra el sitio y pulse **Acceso usuarios** (en el menú o en el pie de página).
-2. Escriba su correo y contraseña y pulse **Iniciar sesión**.
+1. Abra el sitio y pulse **Iniciar sesión** en la barra superior.
+2. Escriba su correo y contraseña y pulse **Ingresar**.
 3. La sesión dura 8 horas; puede cerrarla con **Cerrar sesión** en la barra superior.
 
 ### Crear una cuenta
-1. En **Crear cuenta**, complete nombre, correo y contraseña (mínimo 8 caracteres, con letras y números).
-2. Elija rol (**Cliente** o **Cliente publicitario**) y plan de suscripción.
-3. Al registrarse inicia sesión automáticamente. *El rol Administrador no puede crearse desde el formulario.*
+1. Pulse **Registrarse** y complete nombre, correo y contraseña (mínimo 8 caracteres, con al menos una mayúscula y un número). Repita la contraseña en **Confirmar contraseña**.
+2. En **Tipo de cuenta** elija **Lector** (rol Cliente) o **Anunciante (publicitario)** (rol Cliente publicitario), y un plan de suscripción: **Básico** (gratis), **Premium** ($4.99/mes) o **Plus** ($9.99/mes).
+3. Pulse **Registrarse**. Al registrarse inicia sesión automáticamente. *El rol Administrador no puede crearse desde el formulario.*
 
 ### Perfil
 En **Perfil** (menú superior) puede ver su nombre, correo, rol y plan de suscripción.
@@ -40,7 +40,7 @@ Menú: **Inicio · Perfil**.
 1. Entre al **Inicio**: verá las noticias en la columna central.
 2. **Buscar**: escriba texto en el buscador y pulse **Buscar** (busca en título, contenido y palabras clave).
 3. **Filtrar por categoría**: use la lista desplegable de categorías ("Todas las categorías" para quitar el filtro).
-4. Pulse **Ver** en una noticia (o sobre la imagen) para abrir el detalle completo. Si la noticia tiene ubicación registrada, el detalle muestra un **mapa de OpenStreetMap** con el lugar.
+4. Pulse **Ver** (el botón con el ícono de un ojo que aparece sobre la imagen al pasar el cursor) en una noticia para abrir el detalle completo. Si la noticia tiene ubicación registrada, el detalle muestra un **mapa de OpenStreetMap** con el lugar.
 
 > El cliente solo puede leer noticias: no ve botones de editar ni eliminar.
 
@@ -54,7 +54,7 @@ Menú: **Inicio · Publicaciones · Perfil**. Además de leer noticias, contrata
 
 ### Paso 2 — Escribir el contenido
 1. Elija el **tipo de publicación**: Ficha de negocio, Anuncio de producto o Publirreportaje.
-2. Escriba título y contenido (mínimo 20 caracteres). Opcional: dirección de una **imagen** y **enlace** a su sitio (deben empezar con `http://` o `https://`; la imagen se muestra en vista previa).
+2. Complete el primer campo, que cambia de nombre según el tipo: **Nombre del negocio** (Ficha de negocio), **Nombre del producto** (Anuncio de producto) o **Título del artículo** (Publirreportaje). Escriba también el contenido (mínimo 20 caracteres). Opcional: dirección de una **imagen** y **enlace** a su sitio (deben empezar con `http://` o `https://`; la imagen se muestra en vista previa).
 3. Pulse **Continuar al pago**.
 
 ### Paso 3 — Pagar (pasarela simulada)
@@ -66,6 +66,8 @@ Menú: **Inicio · Publicaciones · Perfil**. Además de leer noticias, contrata
    - `4000 0000 0000 0002` → pago **rechazado** (puede reintentar con otra tarjeta).
    - Cualquier fecha futura y CVV de 3-4 dígitos.
 3. Al aprobarse verá "¡Pago recibido!" con la referencia de la transacción. La publicación queda **Pendiente de revisión**.
+
+> Si recarga la página de pago, verá "No hay nada que pagar", porque la pantalla pierde el paquete elegido. En ese caso vaya a **Publicaciones → Pendientes de pago** y pulse **Pagar ahora** en su publicación.
 
 ### Seguir el estado de sus publicaciones
 En **Publicaciones** filtre por estado:
@@ -79,11 +81,11 @@ En **Publicaciones** filtre por estado:
 Menú: **Inicio · Categorías · Publicaciones · Perfil**.
 
 ### Gestionar noticias (desde el **Inicio**)
-- **Nueva Noticia**: título, contenido, categoría, palabras clave separadas por comas, imagen (archivo subido desde su computadora o una dirección externa) y **ubicación opcional**: escriba un lugar y pulse **Buscar coordenadas de la ubicación** (usa OpenStreetMap/Nominatim) para completar latitud y longitud automáticamente; la noticia mostrará un mapa en su detalle.
+- **Nueva Noticia**: título, resumen, contenido, categoría, **Autor ID** (número de identificación del autor), palabras clave separadas por comas, imagen (archivo subido desde su computadora o una dirección externa) y **ubicación opcional**: escriba un lugar y pulse **Buscar coordenadas de la ubicación** (usa OpenStreetMap/Nominatim) para completar latitud y longitud automáticamente; la noticia mostrará un mapa en su detalle.
 - **Editar** y **Eliminar** aparecen en cada tarjeta de noticia. Al eliminar, la página lo confirma antes de borrar.
 
 ### Gestionar categorías (**Admin → Categorías**)
-- Cree categorías con nombre y descripción, edítelas o elimínelas.
+- Desde esta pantalla solo se pueden **crear** categorías (botón **Nueva Categoría**, con nombre y descripción) y **eliminarlas** (enlace **Eliminar** de cada fila).
 - **No se puede eliminar una categoría que todavía tiene noticias**: el sitio muestra un aviso y debe mover o eliminar esas noticias primero.
 
 ### Revisar publicidad (**Admin → Publicaciones**)
