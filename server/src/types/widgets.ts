@@ -22,3 +22,10 @@ export interface TipoCambio {
   fuente: string;
   fuente_url: string;
 }
+
+/** Resultado de buscar un lugar por nombre (geocodificación con Nominatim) */
+export interface UbicacionGeocodificada {
+  latitud: number;
+  longitud: number;
+  nombre: string;
+}

@@ -1,31 +1,5 @@
 import pool from '../config/db.js';
-
-export type TipoPublicacion = 'ficha_negocio' | 'anuncio_producto' | 'publirreportaje';
-export type EstadoPublicacion = 'pendiente_pago' | 'pendiente_revision' | 'aprobada' | 'rechazada';
-
-/** Fila devuelta a los clientes: publicación + nombre del paquete (fechas como texto AAAA-MM-DD) */
-export interface PublicacionFila {
-  id: number;
-  paquete_id: number;
-  paquete_nombre: string;
-  tipo: TipoPublicacion;
-  titulo: string;
-  contenido: string;
-  imagen_url: string | null;
-  enlace_url: string | null;
-  estado: EstadoPublicacion;
-  motivo_rechazo: string | null;
-  fecha_inicio: string | null;
-  fecha_fin: string | null;
-  creado_en: Date;
-}
-
-/** Como PublicacionFila pero con los datos que ve el administrador en la bandeja */
-export interface PublicacionAdminFila extends PublicacionFila {
-  anunciante_nombre: string;
-  anunciante_correo: string;
-  paquete_duracion_dias: number;
-}
+import type { EstadoPublicacion, PublicacionFila, PublicacionAdminFila, TipoPublicacion } from '../types/publicidad.js';
 
 const SELECT_BASE = `
   SELECT p.id, p.paquete_id, pa.nombre AS paquete_nombre, p.tipo, p.titulo, p.contenido,

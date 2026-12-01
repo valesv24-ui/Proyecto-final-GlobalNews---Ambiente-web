@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/errores.js';
-import type { Clima, TipoCambio } from '../types/widgets.js';
+import type { Clima, TipoCambio, UbicacionGeocodificada } from '../types/widgets.js';
 
 /*
  * Servicio de widgets: consulta APIs externas en nombre del frontend.
@@ -179,12 +179,6 @@ export async function obtenerTipoCambio(): Promise<TipoCambio> {
 const esquemaGeocodificacion = z.array(
   z.object({ lat: z.string(), lon: z.string(), display_name: z.string() })
 );
-
-export interface UbicacionGeocodificada {
-  latitud: number;
-  longitud: number;
-  nombre: string;
-}
 
 export async function buscarUbicacion(texto: string): Promise<UbicacionGeocodificada> {
   const parametros = new URLSearchParams({ q: texto, format: 'jsonv2', limit: '1' });
