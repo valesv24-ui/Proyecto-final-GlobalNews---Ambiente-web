@@ -21,6 +21,7 @@ Los **clientes** consultan, buscan y filtran noticias; los **clientes publicitar
 | Seguridad | `bcrypt` para cifrar contraseñas, JWT (`jsonwebtoken`) para la sesión, control de acceso por roles |
 | Validación | Zod (mensajes en español) |
 | Frontend | React 19, Vite, TypeScript, React Router, Tailwind CSS v4 |
+| Widgets y mapas | Open-Meteo (clima, sin llave), ExchangeRate-API (tipo de cambio), OpenStreetMap + Leaflet (mapa de la noticia) y Nominatim (geocodificación) |
 
 ## Estructura del proyecto
 
@@ -121,9 +122,8 @@ Abra **http://localhost:5173**. Si la página de inicio muestra "API de GlobalNe
 | `DB_NAME` | Nombre de la base de datos | `globalnews` |
 | `JWT_SECRET` | Clave para firmar los tokens. **Obligatoria**: sin ella el servidor no arranca | _(texto aleatorio largo)_ |
 | `JWT_EXPIRES_IN` | Duración de la sesión | `8h` |
-| `OPENWEATHER_API_KEY` | Llave de OpenWeatherMap para el widget del clima. Opcional: sin ella el servidor arranca y el widget muestra que no está configurado. Nunca se sube al repositorio ni llega al navegador | _(su llave)_ |
-| `WIDGET_UBICACION` | Nombre de la ubicación que muestra el widget del clima | `Ciudad Quesada, San Carlos` |
-| `WIDGET_LAT` / `WIDGET_LON` | Coordenadas del clima | `10.3236` / `-84.4283` |
+| `WIDGET_UBICACION` | Nombre de la ubicación que muestra el widget del clima. Opcional | `Alajuela, Costa Rica` |
+| `WIDGET_LAT` / `WIDGET_LON` | Coordenadas del clima. Opcionales: si se omiten se usan las de Alajuela. Open-Meteo no requiere llave | `10.0155` / `-84.2123` |
 
 Para generar un `JWT_SECRET`:
 
@@ -170,6 +170,10 @@ Se crean con `npm run db:seed`. Contraseña de todos: **`GlobalNews2026!`**
 | `cliente@globalnews.com` | Cliente (plan Premium) |
 | `publicidad@globalnews.com` | Cliente publicitario (plan Básico) |
 
+## Manual de usuario
+
+La guía paso a paso para cada rol (cliente, publicitario y administrador) está en [MANUAL_USUARIO.md](MANUAL_USUARIO.md).
+
 ## Base de datos
 
 ```mermaid
@@ -205,14 +209,19 @@ Las rutas protegidas requieren el encabezado `Authorization: Bearer <token>`. El
 
 #### Widgets de API externa
 
-El servidor consulta las APIs externas por el frontend (proxy), así la llave nunca se expone en el navegador. Los resultados se guardan en memoria (clima 10 min, tipo de cambio 1 h). Si el proveedor falla y hay un dato anterior, se sirve ese.
+El servidor consulta las APIs externas por encargo del frontend (proxy), con resultados guardados en memoria (clima 10 min, tipo de cambio 1 h). Si el proveedor falla y hay un dato anterior, se sirve ese. Open-Meteo y ExchangeRate-API son gratuitas y **no requieren llave**.
 
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
-| GET | `/widgets/clima` | Público | Clima actual (OpenWeatherMap): temperatura, sensación, humedad, descripción, ícono y ubicación |
+| GET | `/widgets/clima` | Público | Clima actual (Open-Meteo): temperatura, sensación, humedad, descripción en español e ícono. Ubicación configurable con `WIDGET_*` |
 | GET | `/widgets/tipo-cambio` | Público | Colones por dólar y por euro (ExchangeRate-API, acceso abierto, referencial) |
+| GET | `/widgets/buscar-ubicacion?q=texto` | Administrador | Geocodificación con Nominatim (OpenStreetMap): devuelve latitud, longitud y nombre para el formulario de noticias. Respuesta no se cachea (política de Nominatim: máximo 1 petición por segundo) |
 
-Respuesta exitosa: `{ "ok": true, "data": { ... } }`. Errores: `503` si falta `OPENWEATHER_API_KEY` y `502` si el proveedor externo no responde o devuelve algo inesperado.
+Respuesta exitosa: `{ "ok": true, "data": { ... } }`. Errores: `502` si el proveedor externo no responde o devuelve algo inesperado y `404` si Nominatim no encuentra la ubicación buscada.
+
+#### Mapa de la noticia
+
+Las noticias pueden guardar latitud y longitud (campo opcional `lat`/`lng`, validado y con rango CHECK en la base de datos). La vista de detalle muestra un mapa de **OpenStreetMap con Leaflet** (`react-leaflet`); el administrador obtiene las coordenadas con el botón "Buscar coordenadas de la ubicación" del formulario.
 
 ### Autenticación y planes
 
@@ -239,11 +248,31 @@ Ejemplo de cuerpo para `/auth/registro`:
 
 ### Noticias y categorías
 
-_(Pendiente: Persona B)_
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| GET | `/noticias` | Público | Lista noticias. Filtros por consulta: `?categoriaId=` y `?busqueda=` (título, contenido o palabras clave) |
+| GET | `/noticias/:id` | Público | Noticia completa con categoría, autor y palabras clave |
+| POST | `/noticias` | Administrador | Crea la noticia. Formulario `multipart/form-data` con campo opcional `imagen` (archivo) o `imagen_url` |
+| PUT | `/noticias/:id` | Administrador y publicitario | Actualiza la noticia (el publicitario solo en la práctica mediante su propio flujo) |
+| DELETE | `/noticias/:id` | Administrador y publicitario | Elimina la noticia y sus relaciones con palabras clave |
+| GET | `/categorias` · `/categorias/:id` | Público | Lista y detalle de categorías |
+| POST · PUT · DELETE | `/categorias[/:id]` | Administrador | Crear, editar y eliminar categorías. No se elimina una categoría con noticias (`409`) |
 
-### Publicidad y widgets
+### Publicidad y pagos
 
-_(Pendiente: Persona C)_
+Flujo de pauta: el publicitario elige un **paquete**, escribe el contenido, **paga** (pasarela simulada) y queda `pendiente_revision`; el administrador la **aprueba** (se fijan `fecha_inicio` = hoy y `fecha_fin` = hoy + duración del paquete) o la **rechaza** con motivo. Solo las publicaciones `aprobadas` dentro de su vigencia se muestran en la columna de publicidad del Inicio.
+
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| GET | `/paquetes` | Público | Paquetes de pauta activos (nombre, precio, duración en días) |
+| POST | `/publicaciones` | Publicitario | Crea la publicación a partir del contenido escrito. Nace en `pendiente_pago` |
+| GET | `/publicaciones/mias` | Publicitario | Publicaciones propias con su estado (incluye motivo de rechazo) |
+| GET | `/publicaciones/aprobadas` | Público | Publicidad aprobada y vigente: la columna derecha del Inicio |
+| GET | `/admin/publicaciones` | Administrador | Bandeja de revisión: todo lo ya pagado (pendiente, aprobada o rechazada) |
+| PATCH | `/admin/publicaciones/:id/revision` | Administrador |aprueba o rechaza. Body: `{ "resultado": "aprobada" }` o `{ "resultado": "rechazada", "motivo": "..." }`. `409` si ya fue revisada |
+| POST | `/pagos` | Publicitario | Registra el pago simulado de una publicación propia en `pendiente_pago` (transacción con `INSERT` en `pagos` + cambio de estado). `409` si ya fue pagada |
+
+**Importante:** el pago es **simulado** (modo sandbox). El número de la tarjeta se valida solo en el navegador y **nunca viaja ni se guarda en el servidor**: la API recibe únicamente el id de la publicación a pagar. En el formulario de pago, `4242 4242 4242 4242` simula un pago aprobado y `4000 0000 0000 0002` uno rechazado.
 
 ### Formato de errores
 
