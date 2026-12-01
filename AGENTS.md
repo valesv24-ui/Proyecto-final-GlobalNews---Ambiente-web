@@ -2,8 +2,8 @@
 
 ## Integrantes
 - **Valery Salas Vargas**: Arquitectura, base de datos, autenticación y roles, manejo de errores, README.
-- **(Persona B)**: Módulo de noticias y categorías.
-- **(Persona C)**: Publicidad, widgets de API externa e identidad visual.
+- **Maria Raquel Araya Granados**: Módulo de noticias y categorías.
+- **Maykel Andres Meoño Gonzalez**: Publicidad, widgets de API externa e identidad visual.
 
 ## Architecture & Tech Stack
 - **Structure**: `/client` (React/Vite) and `/server` (Express/Node).
