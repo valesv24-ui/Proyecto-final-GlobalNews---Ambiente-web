@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Logo } from './Logo';
 
 export function Footer() {
@@ -63,13 +64,10 @@ export function Footer() {
               }}
             >
               <li>
-                <a href="#inicio">Portada</a>
+                <Link to="/">Portada</Link>
               </li>
               <li>
-                <a href="#categorias">Categorías</a>
-              </li>
-              <li>
-                <a href="#buscar">Búsqueda avanzada</a>
+                <Link to="/perfil">Mi perfil</Link>
               </li>
             </ul>
           </div>
@@ -100,13 +98,13 @@ export function Footer() {
               }}
             >
               <li>
-                <a href="#paquetes">Paquetes de pauta</a>
+                <Link to="/publicidad/paquetes">Paquetes de pauta</Link>
               </li>
               <li>
-                <a href="#login-provisional">Acceso usuarios</a>
+                <Link to="/login">Acceso usuarios</Link>
               </li>
               <li>
-                <a href="#registro-provisional">Crear cuenta</a>
+                <Link to="/registro">Crear cuenta</Link>
               </li>
             </ul>
           </div>
@@ -125,7 +123,7 @@ export function Footer() {
           }}
         >
           <span>© {anioActual} GlobalNews. Todos los derechos reservados.</span>
-          <span>Diseño base de identidad visual y layout</span>
+          <span>Portal de noticias y pauta comercial</span>
         </div>
       </div>
     </footer>
