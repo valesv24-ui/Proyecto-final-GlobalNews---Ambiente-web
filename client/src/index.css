@@ -7,6 +7,7 @@
  */
 @theme {
   --color-primario: #0f2942;
+  --color-primario-hover: #163a5f;
   --color-primario-claro: #3b82f6;
   --color-secundario: #0284c7;
   --color-fondo: #f8fafc;

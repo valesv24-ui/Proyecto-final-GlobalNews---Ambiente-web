@@ -65,7 +65,7 @@ export const AdminCategoryPage = () => {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
           <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden my-auto">
             <div className="p-6 border-b bg-slate-50 flex justify-between items-center">
               <h2 className="text-xl font-semibold">Crear Nueva Categoría</h2>
@@ -83,7 +83,7 @@ export const AdminCategoryPage = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1 text-slatethought-700">Descripción</label>
+                <label className="block text-sm font-medium mb-1 text-slate-700">Descripción</label>
                 <textarea 
                   className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primario-claro outline-none h-24 resize-none transition-all" 
                   value={descripcion} 
