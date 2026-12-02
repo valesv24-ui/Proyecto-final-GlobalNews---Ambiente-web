@@ -55,24 +55,26 @@ export const noticiaModel = {
       LEFT JOIN palabras_clave pw ON pw.id = npc.palabra_clave_id
     `;
     const params: any[] = [];
-    
+
+    const condiciones: string[] = [];
     if (filtro.categoriaId) {
       params.push(filtro.categoriaId);
-      query += ` WHERE n.categoria_id = $${params.length}`;
+      condiciones.push(`n.categoria_id = $${params.length}`);
     }
-
     if (filtro.busqueda) {
-      const term = `%${filtro.busqueda}%`;
-      params.push(term);
-      // Usamos el índice GIN de texto si está disponible
-      query += ` AND (n.titulo ILIKE $${params.length} OR n.contenido ILIKE $${params.length})`;
+      params.push(`%${filtro.busqueda}%`);
+      const p = `$${params.length}`;
+      condiciones.push(`(n.titulo ILIKE ${p} OR n.contenido ILIKE ${p} OR EXISTS (
+        SELECT 1 FROM noticia_palabra_clave x JOIN palabras_clave y ON y.id = x.palabra_clave_id
+        WHERE x.noticia_id = n.id AND y.nombre ILIKE ${p}))`);
     }
+    if (condiciones.length) query += ` WHERE ${condiciones.join(' AND ')}`;
 
-    query += ` GROUP BY n.id, c.nombre ORDER BY n.creado_en DESC`;
+      query += ` GROUP BY n.id, c.nombre ORDER BY n.creado_en DESC`;
 
-    const res = await pool.query(query, params);
-    return res.rows;
-  },
+      const res = await pool.query(query, params);
+      return res.rows;
+    },
 
   async buscarPorId(id: number): Promise<Noticia | null> {
     const res = await pool.query(

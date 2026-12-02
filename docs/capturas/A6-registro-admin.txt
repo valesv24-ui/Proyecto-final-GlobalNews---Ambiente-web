@@ -1,0 +1,3 @@
+PS C:\Users\mayke\Downloads\Proyecto-final-GlobalNews---Ambiente-web> Llamar Post "/auth/registro" $null '{"nombre":"Prueba Admin","correo":"adm@correo.com","contrasena":"Clave2026","confirmarContrasena":"Clave2026","planId":1,"rol":"administrador"}'
+HTTP 400
+{"ok":false,"error":{"codigo":400,"mensaje":"Los datos enviados no son válidos","detalles":[{"campo":"rol","mensaje":"El rol debe ser cliente o publicitario"}]}}
