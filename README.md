@@ -23,6 +23,15 @@ Los **clientes** consultan, buscan y filtran noticias; los **clientes publicitar
 | Frontend | React 19, Vite, TypeScript, React Router, Tailwind CSS v4 |
 | Widgets y mapas | Open-Meteo (clima, sin llave), ExchangeRate-API (tipo de cambio), OpenStreetMap + Leaflet (mapa de la noticia) y Nominatim (geocodificación) |
 
+## Decisiones del proyecto
+
+| Decisión | Elección | Motivo |
+|---|---|---|
+| Nombre | **GlobalNews** | Es el nombre que propone el enunciado y refleja un portal de noticias de alcance general. |
+| API externa del widget | **Open-Meteo** (clima) y **ExchangeRate-API** (tipo de cambio) | Son gratuitas y no requieren llave ni tarjeta, así que no hay credenciales que proteger en el repositorio. El servidor las consulta como intermediario (proxy), guarda el resultado en memoria (10 minutos el clima, 1 hora el tipo de cambio) y, si el proveedor falla, sirve el último dato disponible para que la página no se rompa. |
+| API de mapa | **OpenStreetMap** con **Leaflet**, y **Nominatim** para buscar coordenadas | Son gratuitas y sin tarjeta, a diferencia de Google Maps. Nominatim lo usa solo el administrador al crear una noticia, para completar latitud y longitud a partir del nombre del lugar. |
+| Interfaz | **React 19** con Vite (no EJS) | Permite armar la interfaz con componentes reutilizables y rutas protegidas según el rol, y mantener la API REST separada de la interfaz. |
+
 ## Estructura del proyecto
 
 ```
