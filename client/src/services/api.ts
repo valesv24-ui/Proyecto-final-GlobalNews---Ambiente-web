@@ -25,6 +25,10 @@ export const tokenStorage = {
   borrar: (): void => localStorage.removeItem(CLAVE_TOKEN),
 };
 
+/**
+ * Error que lanzan las funciones de servicio cuando la API responde con error.
+ * Las pantallas pueden mostrar error.message y, en formularios, error.errorDeCampo('correo').
+ */
 export class ErrorApi extends Error {
   readonly codigo: number;
   readonly detalles?: unknown;
@@ -43,6 +47,17 @@ export class ErrorApi extends Error {
   }
 }
 
+/** Respuesta exitosa con el formato { ok: true, data: ... } que usan noticias, categorías y publicidad */
+interface RespuestaConData {
+  ok: true;
+  data: unknown;
+}
+
+function esRespuestaConData(datos: unknown): datos is RespuestaConData {
+  return typeof datos === 'object' && datos !== null
+    && (datos as { ok?: unknown }).ok === true && 'data' in datos;
+}
+
 function esRespuestaError(datos: unknown): datos is RespuestaError {
   return typeof datos === 'object' && datos !== null && (datos as RespuestaError).ok === false
     && typeof (datos as RespuestaError).error?.mensaje === 'string';
@@ -50,6 +65,12 @@ function esRespuestaError(datos: unknown): datos is RespuestaError {
 
 /**
  * Función única para llamar a la API con fetch.
+ * - Agrega el token automáticamente si el usuario inició sesión.
+ * - Convierte el cuerpo a JSON (o deja pasar FormData para subir imágenes).
+ * - Si la respuesta es un error, lanza ErrorApi con el mensaje del servidor.
+ * - Si la respuesta viene como { ok: true, data: ... }, devuelve solo lo que está en data.
+ *
+ * Ejemplo: const datos = await peticion<{ planes: Plan[] }>('/planes');
  */
 export async function peticion<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   const encabezados = new Headers(opciones.headers);
@@ -66,8 +87,9 @@ export async function peticion<T>(ruta: string, opciones: RequestInit = {}): Pro
     throw new ErrorApi(0, 'No se pudo conectar con el servidor. Verifique que la API esté encendida.');
   }
 
-  const datos: any = await respuesta.json().catch(() => null);
-  
+  // unknown en vez de any: TypeScript obliga a comprobar la forma antes de usar los datos
+  const datos: unknown = await respuesta.json().catch(() => null);
+
   if (!respuesta.ok) {
     if (esRespuestaError(datos)) {
       throw new ErrorApi(datos.error.codigo, datos.error.mensaje, datos.error.detalles);
@@ -76,9 +98,9 @@ export async function peticion<T>(ruta: string, opciones: RequestInit = {}): Pro
   }
 
   // Si el backend devuelve { ok: true, data: ... }, devolvemos solo 'data'
-  if (datos && typeof datos === 'object' && datos.ok === true && 'data' in datos) {
-    return datos.data;
+  if (esRespuestaConData(datos)) {
+    return datos.data as T;
   }
 
   return datos as T;
-}
+}
