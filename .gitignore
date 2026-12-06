@@ -8,9 +8,11 @@ build/
 # Variables de entorno (no subir credenciales)
 .env
 
-# Archivos subidos por los usuarios
+# Archivos subidos por los usuarios (multer los guarda en server/public/uploads)
 server/uploads/*
 !server/uploads/.gitkeep
+server/public/uploads/*
+!server/public/uploads/.gitkeep
 
 # Sistema y editores
 .DS_Store
