@@ -16,7 +16,8 @@ router.get('/:id', noticiaController.buscar);
 // y req.body recién se llena cuando multer lo procesa. Si se valida antes, body llega vacío
 // y toda creación/editación falla con 400.
 router.post('/', autenticar, autorizar('administrador'), upload.single('imagen'), validar({ body: esquemaNoticia }), noticiaController.crear);
-router.put('/:id', autenticar, autorizar('administrador', 'publicitario'), upload.single('imagen'), validar({ params: esquemaNoticiaId, body: esquemaNoticia }), noticiaController.actualizar);
-router.delete('/:id', autenticar, autorizar('administrador', 'publicitario'), noticiaController.eliminar);
+// El CRUD de noticias es exclusivo del administrador: el publicitario solo puede verlas (GET)
+router.put('/:id', autenticar, autorizar('administrador'), upload.single('imagen'), validar({ params: esquemaNoticiaId, body: esquemaNoticia }), noticiaController.actualizar);
+router.delete('/:id', autenticar, autorizar('administrador'), noticiaController.eliminar);
 
 export default router;

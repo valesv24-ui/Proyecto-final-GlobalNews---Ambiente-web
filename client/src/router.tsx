@@ -43,22 +43,14 @@ export const router = createBrowserRouter([
         ],
       },
 
-      // Solo administrador y publicitario (Personas B y C)
-      {
-        path: 'admin',
-        element: <RutaProtegida roles={['administrador', 'publicitario']} />,
-        children: [
-          { path: 'noticias', element: <AdminNewsPage /> },
-          { path: 'categorias', element: <AdminCategoryPage /> },
-        ],
-      },
-
-      // Solo administrador: bandeja de revisión de publicidad (Persona C).
-      // Va aparte del grupo anterior porque ese también deja entrar al publicitario.
+      // Solo administrador: gestión de noticias y categorías (Persona B)
+      // y bandeja de revisión de publicidad (Persona C).
       {
         path: 'admin',
         element: <RutaProtegida roles={['administrador']} />,
         children: [
+          { path: 'noticias', element: <AdminNewsPage /> },
+          { path: 'categorias', element: <AdminCategoryPage /> },
           { path: 'publicaciones', element: <AdminPublicacionesPage /> },
         ],
       },
