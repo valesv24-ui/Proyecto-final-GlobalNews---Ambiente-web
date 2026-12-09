@@ -301,6 +301,16 @@ Todos los errores responden con el mismo formato:
 | `409` | Conflicto con datos existentes (correo repetido, registro relacionado) |
 | `500` | Error inesperado del servidor (se registra en consola sin detener la API) |
 
+## Uso de inteligencia artificial
+
+Declaración de uso de IA como herramienta de apoyo (criterio 21). La IA se usó como apoyo para consultar, revisar y corregir; no como sustituto del trabajo propio. Cada integrante revisó, adaptó y puede explicar el código que integró, y declara abajo qué herramienta usó, para qué y en qué archivos. Los módulos de cada persona están en la sección «Integrantes».
+
+| Integrante | Herramienta | Para qué se usó | Archivos |
+|---|---|---|---|
+| Maykel Meoño | Claude (Anthropic) | Revisión general del proyecto frente a la rúbrica; favicon propio; paleta aplicada de forma consistente; año del Footer fuera del componente; 404 al eliminar una categoría inexistente; actualización del manual de usuario (categorías); apoyo para resolver un conflicto de Git | `client/public/favicon.svg`, `client/src/components/Footer.tsx`, clases de color en pantallas de noticias, categorías, login y registro, `server/src/models/categoriaModel.ts`, `MANUAL_USUARIO.md`, `docs/Manual-de-usuario-GlobalNews.pdf` |
+| Valery Salas | _(completar)_ | _(completar)_ | _(completar)_ |
+| Maria Raquel Araya | _(completar)_ | _(completar)_ | _(completar)_ |
+
 ## Solución de problemas
 
 | Mensaje | Solución |

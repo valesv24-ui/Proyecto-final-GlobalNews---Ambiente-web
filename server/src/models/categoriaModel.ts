@@ -35,7 +35,9 @@ export const categoriaModel = {
   },
 
   async eliminar(id: number): Promise<void> {
-    await pool.query('DELETE FROM categorias WHERE id = $1', [id]);
+    const res = await pool.query('DELETE FROM categorias WHERE id = $1', [id]);
+    // Igual que en actualizar: sin filas afectadas -> 404 desde el manejador central
+    if (res.rowCount === 0) throw new ErrorNoEncontrado('Categoría no encontrada');
   },
 
   async crearConTransaccion(datos: Omit<Categoria, 'id' | 'creado_en'>, client?: PoolClient): Promise<Categoria> {

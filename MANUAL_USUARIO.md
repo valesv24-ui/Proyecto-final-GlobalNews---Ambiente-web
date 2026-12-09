@@ -85,7 +85,7 @@ Menú: **Inicio · Categorías · Publicaciones · Perfil**.
 - **Editar** y **Eliminar** aparecen en cada tarjeta de noticia. Al eliminar, la página lo confirma antes de borrar.
 
 ### Gestionar categorías (**Admin → Categorías**)
-- Desde esta pantalla solo se pueden **crear** categorías (botón **Nueva Categoría**, con nombre y descripción) y **eliminarlas** (enlace **Eliminar** de cada fila).
+- Desde esta pantalla puede **crear** categorías (botón **Nueva Categoría**, con nombre y descripción), **editarlas** (enlace **Editar** de cada fila: se abre el formulario con los datos actuales; cambie el nombre o la descripción y pulse **Guardar cambios**) y **eliminarlas** (enlace **Eliminar** de cada fila).
 - **No se puede eliminar una categoría que todavía tiene noticias**: el sitio muestra un aviso y debe mover o eliminar esas noticias primero.
 
 ### Revisar publicidad (**Admin → Publicaciones**)
