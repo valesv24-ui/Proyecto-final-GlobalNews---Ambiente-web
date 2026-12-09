@@ -1,5 +1,15 @@
 import { Request, Response, NextFunction } from 'express';
+import { z } from 'zod';
 import { noticiaService } from '../services/noticiaService.js';
+import { esquemaNoticia } from '../validators/noticiaValidator.js';
+import type { DatosNuevaNoticia, DatosActualizarNoticia } from '../types/noticia.js';
+
+/**
+ * El cuerpo de las peticiones de creación/edición ya llega validado y con los
+ * tipos convertidos (z.coerce) por el middleware validar(), así que se puede
+ * tipar directamente con lo que infiere el esquema.
+ */
+type CuerpoNoticia = z.infer<typeof esquemaNoticia>;
 
 export const noticiaController = {
   async listar(req: Request, res: Response, next: NextFunction) {
@@ -33,29 +43,23 @@ export const noticiaController = {
 
   async crear(req: Request, res: Response, next: NextFunction) {
     try {
-      // Parsing body and file
-      const { 
-        titulo, resumen, contenido, categoria_id, 
-        autor_id, ubicacion_nombre, latitud, longitud, publica 
-      } = req.body;
+      // El body ya llega validado y con tipos convertidos por el middleware validar()
+      const cuerpo: CuerpoNoticia = req.body;
 
-      // Palabras clave enviadas como nombres (ya validadas y limpias por Zod)
-      const palabrasClaveNombres: string[] = Array.isArray(req.body.palabras_clave)
-        ? req.body.palabras_clave
-        : [];
-
-      const nuevaNoticia = await noticiaService.create({
-        titulo,
-        resumen,
-        contenido,
+      const datos: DatosNuevaNoticia = {
+        titulo: cuerpo.titulo,
+        resumen: cuerpo.resumen,
+        contenido: cuerpo.contenido,
         imagen_url: req.file ? `/uploads/${req.file.filename}` : '', // Ruta relativa para la imagen
-        categoria_id: Number(categoria_id),
-        autor_id: autor_id ? Number(autor_id) : null,
-        ubicacion_nombre,
-        latitud: latitud !== undefined && latitud !== '' ? Number(latitud) : undefined,
-        longitud: longitud !== undefined && longitud !== '' ? Number(longitud) : undefined,
-        publica: publica === 'true'
-      } as any, palabrasClaveNombres);
+        categoria_id: cuerpo.categoria_id,
+        // El autor es quien inició sesión (sale del token), no un valor del body
+        autor_id: req.usuario?.id ?? null,
+        ubicacion_nombre: cuerpo.ubicacion_nombre,
+        latitud: cuerpo.latitud,
+        longitud: cuerpo.longitud,
+      };
+
+      const nuevaNoticia = await noticiaService.create(datos, cuerpo.palabras_clave);
 
       res.status(201).json({ ok: true, data: nuevaNoticia });
     } catch (error) {
@@ -71,29 +75,30 @@ export const noticiaController = {
       }
 
       // Si se sube una nueva imagen
-      let nuevaImagenUrl = undefined;
+      let nuevaImagenUrl: string | undefined;
       if (req.file) {
         nuevaImagenUrl = `/uploads/${req.file.filename}`;
       }
 
-      // Parsing body
-      const datos: any = {
-        titulo: req.body.titulo,
-        resumen: req.body.resumen,
-        contenido: req.body.contenido,
-        categoria_id: req.body.categoria_id ? Number(req.body.categoria_id) : undefined,
-        autor_id: req.body.autor_id ? Number(req.body.autor_id) : undefined,
-        ubicacion_nombre: req.body.ubicacion_nombre,
-        latitud: req.body.latitud !== undefined ? Number(req.body.latitud) : undefined,
-        longitud: req.body.longitud !== undefined ? Number(req.body.longitud) : undefined,
-        publica: req.body.publica === 'true' ? true : undefined,
-        imagen_url: nuevaImagenUrl ?? req.body.imagen_url
+      // El body ya llega validado y con tipos convertidos por el middleware validar()
+      const cuerpo: CuerpoNoticia = req.body;
+
+      const datos: DatosActualizarNoticia = {
+        titulo: cuerpo.titulo,
+        resumen: cuerpo.resumen,
+        contenido: cuerpo.contenido,
+        imagen_url: nuevaImagenUrl,
+        categoria_id: cuerpo.categoria_id,
+        // autor_id no se toca: editar una noticia no cambia su autor
+        ubicacion_nombre: cuerpo.ubicacion_nombre,
+        latitud: cuerpo.latitud,
+        longitud: cuerpo.longitud,
+        // El esquema lo llama "publica"; la columna de la base de datos es "publicada"
+        publicada: cuerpo.publica,
       };
 
       // Nombres de palabras clave (undefined = no tocar las existentes)
-      const palabrasClaveNombres: string[] | undefined = Array.isArray(req.body.palabras_clave)
-        ? req.body.palabras_clave
-        : undefined;
+      const palabrasClaveNombres = cuerpo.palabras_clave;
 
       const actualizada = await noticiaService.update(id, datos, palabrasClaveNombres);
       res.json({ ok: true, data: actualizada });

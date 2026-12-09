@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { resolverImagen } from '../services/api';
-import type { Noticia } from '../services/noticiasService.js';
+import type { Noticia } from '../types/noticia.js';
 import { MapaNoticia } from './MapaNoticia.js';
 
 interface NewsDetailModalProps {

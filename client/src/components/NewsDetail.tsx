@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { resolverImagen } from '../services/api';
 import { noticiasService } from '../services/noticiasService.js';
-import type { Noticia } from '../services/noticiasService.js';
+import type { Noticia } from '../types/noticia.js';
 import { MapaNoticia } from './MapaNoticia.js';
 
 export const NewsDetail = () => {

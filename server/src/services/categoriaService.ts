@@ -1,4 +1,5 @@
-import { categoriaModel, Categoria } from '../models/categoriaModel.js';
+import { categoriaModel } from '../models/categoriaModel.js';
+import type { Categoria } from '../types/categoria.js';
 
 export const categoriaService = {
   async getAll() {

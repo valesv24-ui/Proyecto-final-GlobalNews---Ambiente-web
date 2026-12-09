@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { noticiasService } from '../services/noticiasService.js';
-import type { Noticia } from '../services/noticiasService.js';
+import type { Noticia } from '../types/noticia.js';
 import { categoriasService } from '../services/categoriasService.js';
-import type { Categoria } from '../services/categoriasService.js';
+import type { Categoria } from '../types/categoria.js';
 import { NewsList } from '../components/NewsList.js';
 import { NewsDetailModal } from '../components/NewsDetailModal.js';
 import { NewsFormModal } from '../components/NewsFormModal.js';

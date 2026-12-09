@@ -1,12 +1,7 @@
 import pool from '../config/db.js';
 import { PoolClient } from 'pg';
-
-export interface Categoria {
-  id: number;
-  nombre: string;
-  descripcion?: string;
-  creado_en: Date;
-}
+import type { Categoria } from '../types/categoria.js';
+import { ErrorNoEncontrado } from '../utils/errores.js';
 
 export const categoriaModel = {
   async listarTodo(): Promise<Categoria[]> {
@@ -34,6 +29,8 @@ export const categoriaModel = {
       'UPDATE categorias SET nombre = $1, descripcion = $2 WHERE id = $3 RETURNING *',
       [nombre, descripcion, id]
     );
+    // Error propio -> el manejador central responde 404 (antes devolvía undefined y el controlador respondía ok:true vacío)
+    if (res.rowCount === 0) throw new ErrorNoEncontrado('Categoría no encontrada');
     return res.rows[0];
   },
 

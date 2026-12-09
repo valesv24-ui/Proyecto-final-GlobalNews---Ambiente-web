@@ -1,11 +1,5 @@
 import { peticion } from './api.js';
-
-export interface Categoria {
-  id: number;
-  nombre: string;
-  descripcion: string;
-  creado_en: string;
-}
+import type { Categoria } from '../types/categoria.js';
 
 export const categoriasService = {
   async listar(): Promise<Categoria[]> {

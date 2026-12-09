@@ -1,24 +1,7 @@
 import pool from '../config/db.js';
 import type { PoolClient } from 'pg';
-
-export interface Noticia {
-  id: number;
-  titulo: string;
-  resumen?: string;
-  contenido: string;
-  imagen_url: string;
-  categoria_id: number;
-  autor_id: number | null;
-  ubicacion_nombre?: string;
-  latitud?: number;
-  longitud?: number;
-  publicada: boolean;
-  creado_en: Date;
-  actualizado_en: Date;
-  // Para cuando se trae con relaciones
-  categoria?: any;
-  palabras_clave?: string[];
-}
+import type { Noticia, DatosNuevaNoticia, DatosActualizarNoticia } from '../types/noticia.js';
+import { ErrorNoEncontrado } from '../utils/errores.js';
 
 export const noticiaModel = {
   /**
@@ -46,7 +29,7 @@ export const noticiaModel = {
 
   async listar(filtro: { categoriaId?: number, busqueda?: string } = {}): Promise<Noticia[]> {
     let query = `
-      SELECT n.*, c.nombre as categoria_nombre,
+      SELECT n.*, json_build_object('id', c.id, 'nombre', c.nombre) as categoria,
              COALESCE(array_agg(pw.nombre ORDER BY pw.nombre)
                       FILTER (WHERE pw.id IS NOT NULL), '{}') as palabras_clave
       FROM noticias n
@@ -54,7 +37,7 @@ export const noticiaModel = {
       LEFT JOIN noticia_palabra_clave npc ON npc.noticia_id = n.id
       LEFT JOIN palabras_clave pw ON pw.id = npc.palabra_clave_id
     `;
-    const params: any[] = [];
+    const params: (string | number)[] = [];
 
     const condiciones: string[] = [];
     if (filtro.categoriaId) {
@@ -70,7 +53,7 @@ export const noticiaModel = {
     }
     if (condiciones.length) query += ` WHERE ${condiciones.join(' AND ')}`;
 
-      query += ` GROUP BY n.id, c.nombre ORDER BY n.creado_en DESC`;
+      query += ` GROUP BY n.id, c.id, c.nombre ORDER BY n.creado_en DESC`;
 
       const res = await pool.query(query, params);
       return res.rows;
@@ -79,19 +62,21 @@ export const noticiaModel = {
   async buscarPorId(id: number): Promise<Noticia | null> {
     const res = await pool.query(
       `SELECT n.*,
+              json_build_object('id', c.id, 'nombre', c.nombre) as categoria,
               COALESCE(array_agg(pw.nombre ORDER BY pw.nombre)
                        FILTER (WHERE pw.id IS NOT NULL), '{}') as palabras_clave
        FROM noticias n
+       JOIN categorias c ON n.categoria_id = c.id
        LEFT JOIN noticia_palabra_clave npc ON npc.noticia_id = n.id
        LEFT JOIN palabras_clave pw ON pw.id = npc.palabra_clave_id
        WHERE n.id = $1
-       GROUP BY n.id`,
+       GROUP BY n.id, c.id, c.nombre`,
       [id],
     );
     return res.rows[0] || null;
   },
 
-  async crear(datos: Noticia, palabrasClaveNombres?: string[]): Promise<Noticia> {
+  async crear(datos: DatosNuevaNoticia, palabrasClaveNombres?: string[]): Promise<Noticia> {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
@@ -131,7 +116,7 @@ export const noticiaModel = {
     }
   },
 
-  async actualizar(id: number, datos: Partial<Noticia>, palabrasClaveNombres?: string[]): Promise<Noticia> {
+  async actualizar(id: number, datos: DatosActualizarNoticia, palabrasClaveNombres?: string[]): Promise<Noticia> {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
@@ -162,7 +147,8 @@ export const noticiaModel = {
         ]
       );
 
-      if (res.rowCount === 0) throw new Error('Noticia no encontrada');
+      // Error propio -> el manejador central responde 404 (antes era un Error plano -> 500)
+      if (res.rowCount === 0) throw new ErrorNoEncontrado('Noticia no encontrada');
 
       // Actualizar palabras clave (borrar anteriores y poner nuevas)
       if (palabrasClaveNombres) {
@@ -189,6 +175,8 @@ export const noticiaModel = {
   },
 
   async eliminar(id: number): Promise<void> {
-    await pool.query('DELETE FROM noticias WHERE id = $1', [id]);
+    const res = await pool.query('DELETE FROM noticias WHERE id = $1', [id]);
+    // Borrar algo que no existe es un 404, no un 204 ficticio
+    if (res.rowCount === 0) throw new ErrorNoEncontrado('Noticia no encontrada');
   }
 };

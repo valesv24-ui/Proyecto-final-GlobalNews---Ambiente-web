@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { noticiasService } from '../services/noticiasService.js';
-import type { Noticia } from '../services/noticiasService.js';
+import type { Noticia } from '../types/noticia.js';
 import { categoriasService } from '../services/categoriasService.js';
-import type { Categoria } from '../services/categoriasService.js';
+import type { Categoria } from '../types/categoria.js';
 import { NewsCard } from './NewsCard.js';
 
 interface NewsListProps {
@@ -30,8 +30,8 @@ export const NewsList = ({ canEdit, canDelete, onEdit, onDelete, onView, onRefre
         categoriaId, 
         busqueda: busqueda || undefined 
       });
-      const result = Array.isArray(data) ? data : (data as any).data;
-      setNoticias(Array.isArray(result) ? result : []);
+      // peticion() ya devuelve solo el "data" de la respuesta { ok, data }
+      setNoticias(data);
       setError(null);
     } catch (err) {
       console.error('Error cargando noticias:', err);
@@ -45,7 +45,7 @@ export const NewsList = ({ canEdit, canDelete, onEdit, onDelete, onView, onRefre
   const cargarCategorias = async () => {
     try {
       const data = await categoriasService.listar();
-      setCategorias(Array.isArray(data) ? data : (data as any).data);
+      setCategorias(data);
     } catch (err) {
       console.error('Error cargando categorías', err);
     }
