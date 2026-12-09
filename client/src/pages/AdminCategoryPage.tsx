@@ -72,7 +72,7 @@ export const AdminCategoryPage = () => {
   };
 
   if (loading) return <div className="container mx-auto px-4 py-8 text-center text-slate-500">Cargando categorías...</div>;
-  if (error) return <div className="container mx-auto px-4 py-8 text-red-500 text-center">{error}</div>;
+  if (error) return <div className="container mx-auto px-4 py-8 text-error text-center">{error}</div>;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -80,7 +80,7 @@ export const AdminCategoryPage = () => {
         <h1 className="text-3xl font-bold text-slate-800">Gestión de Categorías</h1>
         <button 
           onClick={() => { setCategoriaEditando(null); setNombre(''); setDescripcion(''); setIsModalOpen(true); }}
-          className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-all shadow-md font-semibold"
+          className="bg-primario text-white px-6 py-2 rounded-lg hover:bg-primario-hover transition-all shadow-md font-semibold"
         >
           Nueva Categoría
         </button>
@@ -120,7 +120,7 @@ export const AdminCategoryPage = () => {
                 >
                   Cancelar
                 </button>
-                <button type="submit" className="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                <button type="submit" className="flex-1 bg-primario text-white py-2 rounded-lg hover:bg-primario-hover transition-colors font-medium">
                   {categoriaEditando ? 'Guardar cambios' : 'Crear'}
                 </button>
               </div>
@@ -148,13 +148,13 @@ export const AdminCategoryPage = () => {
                     <div className="flex items-center justify-center gap-4">
                       <button
                         onClick={() => abrirEdicion(cat)}
-                        className="text-blue-600 hover:text-blue-900 transition-colors font-medium"
+                        className="text-primario hover:text-primario-hover transition-colors font-medium"
                       >
                         Editar
                       </button>
                       <button 
                         onClick={() => handleEliminar(cat.id)}
-                        className="text-red-600 hover:text-red-900 transition-colors font-medium"
+                        className="text-error hover:text-error/80 transition-colors font-medium"
                       >
                         Eliminar
                       </button>

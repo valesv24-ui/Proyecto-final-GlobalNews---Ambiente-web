@@ -38,7 +38,7 @@ export default function LoginPage() {
       {/* noValidate: los mensajes de validación los da el servidor (Zod) */}
       <form onSubmit={manejarEnvio} noValidate className="space-y-4">
         {error && !error.errorDeCampo('correo') && !error.errorDeCampo('contrasena') && (
-          <p className="rounded bg-red-50 p-3 text-sm text-error">{error.message}</p>
+          <p className="rounded bg-error/10 p-3 text-sm text-error">{error.message}</p>
         )}
         <CampoFormulario id="correo" etiqueta="Correo electrónico" type="email" autoComplete="email"
           value={correo} onChange={(e) => setCorreo(e.target.value)} error={error?.errorDeCampo('correo')} />

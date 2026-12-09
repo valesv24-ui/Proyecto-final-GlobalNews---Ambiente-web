@@ -24,7 +24,7 @@ export const NewsDetail = () => {
   }, [id]);
 
   if (loading) return <div className="container mx-auto px-4 py-20 text-center">Cargando...</div>;
-  if (error) return <div className="container mx-auto px-4 py-20 text-center text-red-500">{error}</div>;
+  if (error) return <div className="container mx-auto px-4 py-20 text-center text-error">{error}</div>;
   if (!noticia) return null;
 
   return (

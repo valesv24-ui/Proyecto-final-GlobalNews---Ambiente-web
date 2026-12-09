@@ -61,7 +61,7 @@ export const NewsList = ({ canEdit, canDelete, onEdit, onDelete, onView, onRefre
     cargarNoticias();
   };
 
-  if (error) return <div className="text-center py-10 text-red-500">{error}</div>;
+  if (error) return <div className="text-center py-10 text-error">{error}</div>;
 
   return (
     <div className="container mx-auto px-4 py-8">

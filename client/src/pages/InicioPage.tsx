@@ -112,7 +112,7 @@ function InicioConSesion({ esAdministrador, nombre }: { esAdministrador: boolean
         {esAdministrador && (
           <button
             onClick={openCreateModal}
-            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-all shadow-md font-semibold"
+            className="bg-primario text-white px-6 py-2 rounded-lg hover:bg-primario-hover transition-all shadow-md font-semibold"
           >
             Nueva Noticia
           </button>
