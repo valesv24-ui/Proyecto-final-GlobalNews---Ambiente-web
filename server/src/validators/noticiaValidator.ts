@@ -29,11 +29,16 @@ export const esquemaNoticia = z
     resumen: z.preprocess(vacioAIndefinido, z.string().max(400).optional()),
     contenido: z.string().min(10, "El contenido debe tener al menos 10 caracteres"),
     categoria_id: z.coerce.number().int().positive(),
-    autor_id: z.preprocess(vacioAIndefinido, z.coerce.number().int().positive().optional()),
+    // autor_id no se acepta del body: el servidor registra el id del usuario conectado
     ubicacion_nombre: z.preprocess(vacioAIndefinido, z.string().max(150).optional()),
     latitud: coordenada(-90, 90),
     longitud: coordenada(-180, 180),
-    publica: z.preprocess((val) => val === 'true', z.boolean().optional()),
+    // Si no se envía el campo, queda undefined (no false): así un PUT que no
+    // manda "publica" no termina despublicando la noticia (COALESCE la conserva)
+    publica: z.preprocess(
+      (val) => (val === undefined || val === null ? undefined : val === 'true'),
+      z.boolean().optional(),
+    ),
     // Nombres de palabras clave (se buscan o crean en la tabla palabras_clave)
     palabras_clave: nombresPalabrasClave,
   })

@@ -1,22 +1,5 @@
 import { peticion } from './api.js';
-
-export interface Noticia {
-  id: number;
-  titulo: string;
-  resumen: string;
-  contenido: string;
-  imagen_url: string;
-  categoria_id: number;
-  autor_id?: number;
-  ubicacion_nombre?: string;
-  latitud?: number;
-  longitud?: number;
-  publicada: boolean;
-  creado_en: string;
-  actualizado_en: string;
-  categoria?: any;
-  palabras_clave?: string[];
-}
+import type { Noticia } from '../types/noticia.js';
 
 export const noticiasService = {
   async listar(filtro: { categoriaId?: number, busqueda?: string } = {}): Promise<Noticia[]> {

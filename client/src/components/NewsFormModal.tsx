@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { noticiasService } from '../services/noticiasService.js';
-import type { Noticia } from '../services/noticiasService.js';
-import type { Categoria } from '../services/categoriasService.js';
+import type { Noticia } from '../types/noticia.js';
+import type { Categoria } from '../types/categoria.js';
 import { buscarUbicacion } from '../services/widgetsService.js';
 import { ErrorApi } from '../services/api.js';
 
@@ -19,7 +19,6 @@ const formularioVacio = {
   resumen: '',
   contenido: '',
   categoria_id: '',
-  autor_id: '',
   ubicacion_nombre: '',
   latitud: '',
   longitud: '',
@@ -40,7 +39,6 @@ export const NewsFormModal = ({ noticia, categorias, onClose, onGuardado }: News
           resumen: noticia.resumen,
           contenido: noticia.contenido,
           categoria_id: noticia.categoria_id.toString(),
-          autor_id: noticia.autor_id?.toString() || '',
           ubicacion_nombre: noticia.ubicacion_nombre || '',
           latitud: noticia.latitud?.toString() || '',
           longitud: noticia.longitud?.toString() || '',
@@ -88,7 +86,6 @@ export const NewsFormModal = ({ noticia, categorias, onClose, onGuardado }: News
     data.append('resumen', formData.resumen);
     data.append('contenido', formData.contenido);
     data.append('categoria_id', formData.categoria_id);
-    data.append('autor_id', formData.autor_id);
     data.append('ubicacion_nombre', formData.ubicacion_nombre);
     data.append('latitud', formData.latitud);
     data.append('longitud', formData.longitud);
@@ -122,13 +119,11 @@ export const NewsFormModal = ({ noticia, categorias, onClose, onGuardado }: News
               <textarea className="w-full rounded-lg border p-2 h-24 focus:ring-2 focus:ring-primario-claro outline-none" placeholder="Resumen" value={formData.resumen} onChange={e => setFormData({...formData, resumen: e.target.value})} required />
               <textarea className="w-full rounded-lg border p-2 h-48 focus:ring-2 focus:ring-primario-claro outline-none" placeholder="Contenido" value={formData.contenido} onChange={e => setFormData({...formData, contenido: e.target.value})} required />
 
-              <div className="grid grid-cols-2 gap-4">
-                <select className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primario-claro outline-none" value={formData.categoria_id} onChange={e => setFormData({...formData, categoria_id: e.target.value})} required>
-                  <option value="">Seleccionar Categoría</option>
-                  {categorias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-                </select>
-                <input className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primario-claro outline-none" type="number" placeholder="Autor ID" value={formData.autor_id} onChange={e => setFormData({...formData, autor_id: e.target.value})} />
-              </div>
+              {/* El autor ya no se elige aquí: el servidor registra al usuario conectado */}
+              <select className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primario-claro outline-none" value={formData.categoria_id} onChange={e => setFormData({...formData, categoria_id: e.target.value})} required>
+                <option value="">Seleccionar Categoría</option>
+                {categorias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+              </select>
 
               <div className="grid grid-cols-3 gap-4">
                 <input className="w-full rounded-lg border p-2 focus:ring-2 focus:ring-primario-claro outline-none" placeholder="Latitud" value={formData.latitud} onChange={e => setFormData({...formData, latitud: e.target.value})} />

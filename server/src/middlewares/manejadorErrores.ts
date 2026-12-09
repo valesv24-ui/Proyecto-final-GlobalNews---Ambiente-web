@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { env } from '../config/env.js';
 import { ZodError } from 'zod';
+import multer from 'multer';
 import { AppError } from '../utils/errores.js';
 import { formatearErroresZod } from './validar.js';
 import type { RespuestaError } from '../types/api.js';
@@ -54,6 +55,12 @@ export function manejadorErrores(error: unknown, req: Request, res: Response, _n
     codigoHttp = 400;
     mensaje = 'Los datos enviados no son válidos';
     detalles = formatearErroresZod(error);
+  } else if (error instanceof multer.MulterError) {
+    // Errores que lanza Multer al recibir el archivo (supera el límite, campo inesperado, etc.)
+    codigoHttp = 400;
+    mensaje = error.code === 'LIMIT_FILE_SIZE'
+      ? 'La imagen no puede superar los 5 MB'
+      : 'No se pudo procesar el archivo enviado';
   } else if (esJsonInvalido(error)) {
     codigoHttp = 400;
     mensaje = 'El cuerpo de la solicitud no es un JSON válido';

@@ -14,6 +14,7 @@ server/uploads/*
 server/public/uploads/*
 !server/public/uploads/.gitkeep
 
+
 # Sistema y editores
 .DS_Store
 Thumbs.db

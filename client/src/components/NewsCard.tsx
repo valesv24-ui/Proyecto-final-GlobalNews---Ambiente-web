@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { resolverImagen } from '../services/api';
-import type { Noticia } from '../services/noticiasService.js';
+import type { Noticia } from '../types/noticia.js';
 import { Eye, Edit, Trash2 } from 'lucide-react';
 
 interface NewsCardProps {
