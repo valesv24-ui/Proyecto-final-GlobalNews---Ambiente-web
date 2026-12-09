@@ -60,7 +60,7 @@ export const NewsCard = ({ noticia, canEdit, canDelete, onEdit, onDelete, onView
                   e.preventDefault();
                   onDelete?.(noticia);
                 }}
-                className="p-2 bg-white/90 rounded-full text-red-600 hover:bg-red-500 hover:text-white transition-colors shadow-sm"
+                className="p-2 bg-white/90 rounded-full text-error hover:bg-error hover:text-white transition-colors shadow-sm"
                 title="Eliminar"
               >
                 <Trash2 className="h-4 w-4" />

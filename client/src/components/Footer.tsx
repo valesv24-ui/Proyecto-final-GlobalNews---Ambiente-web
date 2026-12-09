@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import { Logo } from './Logo';
 
-export function Footer() {
-  const anioActual = new Date().getFullYear();
+const anioActual = new Date().getFullYear();
 
+export function Footer() {
   return (
     <footer
       style={{

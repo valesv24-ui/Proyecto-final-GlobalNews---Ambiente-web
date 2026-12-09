@@ -54,7 +54,7 @@ export default function RegistroPage() {
     <section className="mx-auto max-w-lg rounded-lg bg-white p-6 shadow">
       <h1 className="mb-4 text-2xl font-bold text-primario">Crear cuenta</h1>
       <form onSubmit={manejarEnvio} noValidate className="space-y-4">
-        {errorGeneral && <p className="rounded bg-red-50 p-3 text-sm text-error">{errorGeneral}</p>}
+        {errorGeneral && <p className="rounded bg-error/10 p-3 text-sm text-error">{errorGeneral}</p>}
 
         <CampoFormulario id="nombre" etiqueta="Nombre completo" autoComplete="name"
           value={datos.nombre} onChange={(e) => cambiar('nombre', e.target.value)} error={error?.errorDeCampo('nombre')} />
@@ -85,7 +85,7 @@ export default function RegistroPage() {
           <div className="grid gap-3 sm:grid-cols-3">
             {planes.map((plan) => (
               <label key={plan.id}
-                className={`cursor-pointer rounded border p-3 text-sm ${datos.planId === plan.id ? 'border-primario bg-blue-50' : 'border-gray-300'}`}>
+                className={`cursor-pointer rounded border p-3 text-sm ${datos.planId === plan.id ? 'border-primario bg-info/10' : 'border-gray-300'}`}>
                 <input type="radio" name="plan" className="sr-only"
                   checked={datos.planId === plan.id} onChange={() => cambiar('planId', plan.id)} />
                 <span className="block font-semibold">{plan.nombre}</span>

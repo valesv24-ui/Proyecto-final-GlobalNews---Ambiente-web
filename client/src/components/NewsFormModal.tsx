@@ -171,7 +171,7 @@ export const NewsFormModal = ({ noticia, categorias, onClose, onGuardado }: News
               </div>
 
               <div className="flex flex-col gap-3">
-                <button type="submit" className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-lg">
+                <button type="submit" className="w-full bg-primario text-white py-3 rounded-lg font-bold hover:bg-primario-hover transition-colors shadow-lg">
                   {editMode ? 'Actualizar Noticia' : 'Crear Noticia'}
                 </button>
                 {editMode && <button type="button" onClick={onClose} className="w-full bg-slate-200 text-slate-700 py-2 rounded-lg font-medium">Cancelar</button>}
