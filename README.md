@@ -308,8 +308,8 @@ Declaración de uso de IA como herramienta de apoyo (criterio 21). La IA se usó
 | Integrante | Herramienta | Para qué se usó | Archivos |
 |---|---|---|---|
 | Maykel Meoño | Claude (Anthropic) | Revisión general del proyecto frente a la rúbrica; favicon propio; paleta aplicada de forma consistente; año del Footer fuera del componente; 404 al eliminar una categoría inexistente; actualización del manual de usuario (categorías); apoyo para resolver un conflicto de Git | `client/public/favicon.svg`, `client/src/components/Footer.tsx`, clases de color en pantallas de noticias, categorías, login y registro, `server/src/models/categoriaModel.ts`, `MANUAL_USUARIO.md`, `docs/Manual-de-usuario-GlobalNews.pdf` |
-| Valery Salas | _(completar)_ | _(completar)_ | _(completar)_ |
-| Maria Raquel Araya | _(completar)_ | _(completar)_ | _(completar)_ |
+| Valery Salas | Claude (Anthropic) | Revisión del proyecto frente a la rúbrica y a las tareas de su módulo; creación de código y correcciones en las secciones de su módulo que presentaban fallos | Archivos de su módulo: arquitectura, base de datos, autenticación y roles, manejo de errores y README |
+| Maria Raquel Araya | Claude (Anthropic) | Revisión del proyecto frente a la rúbrica y a las tareas de su módulo; creación de código y correcciones en las secciones de su módulo que presentaban fallos | Archivos de su módulo: CRUD de noticias y categorías, búsqueda, filtros, imágenes y mapa |
 
 ## Solución de problemas
 
