@@ -10,21 +10,17 @@ Lista de pruebas de punta a punta para los tres perfiles (tarea compartida C6). 
 
 **Leyenda:** ✅ Pasó · ❌ Falló · ⬜ Sin ejecutar
 
-> Esta versión incorpora la ejecución del 2 dic 2026: los ✅ y ❌ nuevos salen de capturas de pantalla o de la salida de la API en PowerShell, guardadas en `docs/capturas/pruebas/` con el ID del caso como nombre. Los ✅ de las primeras versiones siguen apoyados en las capturas de `docs/capturas`. Los cuatro ❌ (C4, C5, S4 y S5) quedaron comprobados con evidencia. Solo C3 queda sin ejecutar.
+> Esta versión incorpora la ejecución del 2 y del 8 dic 2026: los resultados salen de capturas de pantalla o de la salida de la API en PowerShell, guardadas en `docs/capturas/` con el ID del caso como nombre. Los ✅ de las primeras versiones siguen apoyados en las capturas de `docs/capturas`. Los cuatro fallos del 2 dic (C4, C5, S4 y S5) se corrigieron y se volvieron a ejecutar con ✅ el 8 dic; C3 también se ejecutó ese día.
 
 ## Resumen
 
 | Total | ✅ Pasó | ❌ Falló | ⬜ Sin ejecutar |
 |---|---|---|---|
-| 69 | 64 | 4 | 1 |
+| 69 | 69 | 0 | 0 |
 
 ## Pruebas fallidas pendientes de corregir
 
-| Caso | Problema | Dueño |
-|---|---|---|
-| C4 | La búsqueda por texto no filtra si no se elige una categoría: el WHERE de `noticiaModel.listar` solo se arma con `categoriaId` | Raquel (noticias) |
-| C5 | La búsqueda no incluye las palabras clave (solo mira título y contenido) | Raquel (noticias) |
-| S4, S5 | Un Anunciante puede editar y eliminar noticias (PUT devolvió 400 de validación y DELETE devolvió 204, en lugar de 403) | Raquel (noticias) |
+Ninguna. C4, C5, S4 y S5 fallaron el 2 dic 2026 y pasaron al repetirlas el 8 dic 2026 (ver «Registro de ejecución»).
 
 ## Observaciones de la ejecución (casos que pasaron, pero con detalles)
 
@@ -35,7 +31,7 @@ Lista de pruebas de punta a punta para los tres perfiles (tarea compartida C6). 
 | D4 | El botón «Confirmar rechazo» no se desactiva; el formulario muestra el error y no deja rechazar sin motivo. |
 | D8 | Se evitó `npm run db:reset` para no borrar los datos de prueba: se cambió temporalmente el estado de la única publicación aprobada (id 4). |
 | A1 | En el registro de un Lector apareció «Seleccione un plan de suscripción» con el plan Básico ya seleccionado. Podría ser un error anterior que no se borra al elegir el plan; no se confirmó. |
-| C3 | No ejecutado: requiere desconectar internet y reiniciar el servidor. |
+| C3 | Ejecutado el 8 dic apagando la API del servidor: los widgets muestran «No se pudo conectar con el servidor» con botón «Reintentar» y el resto del sitio sigue funcionando. |
 
 ## 1. Acceso y cuentas (todos los roles)
 
@@ -61,9 +57,9 @@ Lista de pruebas de punta a punta para los tres perfiles (tarea compartida C6). 
 |---|---|---|---|---|---|
 | C1 | Inicio con noticias y widgets | Entrar al Inicio | Se ven las tarjetas de noticias, el recuadro «Publicidad» y los widgets de clima y tipo de cambio | ✅ Pasó | Capturas 00 y 01 |
 | C2 | Widgets: tipo de cambio y clima | Mirar la columna izquierda | Colones por USD y EUR, y temperatura, sensación y humedad | ✅ Pasó | Captura 00 |
-| C3 | Widget con el servicio caído | Desconectar internet o bloquear la API y recargar | El widget muestra un aviso y el resto del sitio sigue funcionando | ⬜ Sin ejecutar | No ejecutado |
-| C4 | Buscar por texto | Escribir una palabra del título en «Buscar noticias…» → Buscar | Solo aparecen las noticias que coinciden | ❌ Falló | C4-buscar-sin-categoria.png, C4-buscar-zzzzzz.png y C4-api-busqueda.png. Sin categoría seleccionada se devuelven todas las noticias (GET /noticias?busqueda=zzzzzz → 200 con las 4). Con categoría sí filtra (C4-api-busqueda-con-categoria.png). Causa: en `noticiaModel.listar` el WHERE solo se arma con `categoriaId`. Corrección preparada, pendiente de PR (B) |
-| C5 | Buscar por palabra clave | Buscar una palabra clave de una noticia (por ejemplo «clima») | Aparece la noticia que tiene esa palabra clave | ❌ Falló | C5-buscar-palabra-clave.png y C5-palabras-clave-guardadas.png. La palabra clave `qaclave` quedó guardada, pero al buscarla salen todas las noticias; además la búsqueda no consulta las palabras clave. Corrección preparada, pendiente de PR (B) |
+| C3 | Widget con el servicio caído | Desconectar internet o bloquear la API y recargar | El widget muestra un aviso y el resto del sitio sigue funcionando | ✅ Pasó | C3-widget-caido.png (API apagada: widgets con aviso y «Reintentar»; el sitio sigue navegable) |
+| C4 | Buscar por texto | Escribir una palabra del título en «Buscar noticias…» → Buscar | Solo aparecen las noticias que coinciden | ✅ Pasó | C4-buscar-ciudad.png (GET con texto y sin categoría: solo la noticia que coincide). Falló el 2 dic; corregido y repetido el 8 dic |
+| C5 | Buscar por palabra clave | Buscar una palabra clave de una noticia (por ejemplo «clima») | Aparece la noticia que tiene esa palabra clave | ✅ Pasó | C5-buscar-clima.png (la búsqueda incluye palabras clave). Falló el 2 dic; corregido y repetido el 8 dic |
 | C6 | Filtrar por categoría | Elegir una categoría en la lista | Solo se ven noticias de esa categoría | ✅ Pasó | C6-filtro-categoria.png y C6-filtro-tecnologia.png. El filtro funciona; la etiqueta de la tarjeta dice siempre «General» (ver Observaciones) |
 | C7 | Quitar el filtro | Elegir «Todas las categorías» | Vuelven todas las noticias | ✅ Pasó | C7-todas-categorias.png |
 | C8 | Abrir el detalle | Pasar el cursor sobre una tarjeta → botón con el ojo | Se abre el detalle con título, fecha, imagen, resumen y palabras clave | ✅ Pasó | Capturas 01b y 02a |
@@ -123,8 +119,8 @@ Se prueban con Postman, Thunder Client o `curl` contra `http://localhost:3001/ap
 | S1 | Sin token | GET /auth/perfil sin la cabecera Authorization | 401 con el mensaje «Debe iniciar sesión para continuar» | ✅ Pasó | S1-sin-token.png |
 | S2 | Token inválido o vencido | Enviar un token alterado | 401 | ✅ Pasó | S2-token-falso.png («El token no es válido») |
 | S3 | Rol sin permiso | POST /categorias con el token de un Cliente | 403 | ✅ Pasó | S3-cliente-categoria.png |
-| S4 | Un publicitario no edita noticias | PUT /noticias/1 con el token de un Anunciante | 403 (lo que pide el enunciado) | ❌ Falló | S4-publicitario-editar-noticia.png. PUT /noticias/99999 con token de Anunciante → HTTP 400 de validación: pasó la autorización. Pendiente (B) |
-| S5 | Un publicitario no elimina noticias | DELETE /noticias/1 con el token de un Anunciante | 403 | ❌ Falló | S5-publicitario-borrar-noticia.png. DELETE /noticias/99999 con token de Anunciante → HTTP 204. Pendiente (B) |
+| S4 | Un publicitario no edita noticias | PUT /noticias/1 con el token de un Anunciante | 403 (lo que pide el enunciado) | ✅ Pasó | S4-publicitario-editar-noticia.png (PUT /noticias/1 con token de Anunciante → 403 «No tiene permisos para realizar esta acción»). Falló el 2 dic; repetido el 8 dic |
+| S5 | Un publicitario no elimina noticias | DELETE /noticias/1 con el token de un Anunciante | 403 | ✅ Pasó | S5-publicitario-borrar-noticia.png (DELETE /noticias/99999 con token de Anunciante → 403). Falló el 2 dic; repetido el 8 dic |
 | S6 | Pago de una publicación ajena | POST /pagos con el id de una publicación de otro usuario | 403 | ✅ Pasó | S6-pago-ajeno.png («Esta publicación no le pertenece») |
 | S7 | Datos inválidos | POST /auth/registro con cuerpo vacío | 400 con `detalles` campo por campo | ✅ Pasó | S7-registro-vacio.png |
 | S8 | JSON mal formado | Enviar un cuerpo JSON roto | 400 «El cuerpo de la solicitud no es un JSON válido» | ✅ Pasó | S8-json-invalido.png |
@@ -138,3 +134,4 @@ Se prueban con Postman, Thunder Client o `curl` contra `http://localhost:3001/ap
 | Fecha | Persona | Casos ejecutados | Observaciones |
 |---|---|---|---|
 | 2 dic 2026 | Maykel | 46: A1–A6, A10, A11, A13; C4–C7, C10, C11; P4, P5, P9, P10, P14, P15; D4, D5, D7–D11, D13–D18; S1–S12 | C3 sin ejecutar. C4, C5, S4 y S5 siguen fallando y quedan para corrección. Detalles en «Observaciones de la ejecución». |
+| 8 dic 2026 | Maykel | 5: C3, C4, C5, S4, S5 | Los cuatro fallos del 2 dic pasan y C3 queda ejecutado. Total: 69 de 69 ✅. |
